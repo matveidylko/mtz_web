@@ -202,7 +202,8 @@ export const CHAT_FACTS = {
           "руковод",
           "ильясов",
           "прудник",
-          "коркин"
+          "коркин",
+          "авторы"
         ],
         "answer": "Авторы — учащиеся Национального детского технопарка Дылько Матвей Алексеевич и Петлицкий Кирилл Вадимович. Руководители — Ильясова Мария Сергеевна, Прудник Александр Михайлович и Коркин Леонид Романович."
       },
@@ -461,7 +462,8 @@ export const CHAT_FACTS = {
           "mentor",
           "ilyasova",
           "prudnik",
-          "korkin"
+          "korkin",
+          "authors"
         ],
         "answer": "The authors are Matvey Dylko and Kirill Petlitsky, students of the National Children's Technopark. The mentors are Maria Ilyasova, Alexander Prudnik and Leonid Korkin."
       },

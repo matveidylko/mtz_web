@@ -5,6 +5,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { PLACEHOLDER_MODELS } from "./config.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -51,6 +52,9 @@ function init() {
   const rotateSpeed = $("#rotateSpeed");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const isMobile = window.matchMedia("(max-width: 850px)").matches;
+
+  const demo = $("#viewerDemo");
+  if (demo && PLACEHOLDER_MODELS) demo.hidden = false;
 
   const setStatus = (text, mode = "ok") => {
     if (!status) return;
@@ -128,7 +132,7 @@ function init() {
 
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.05).texture;
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
   } catch (error) {
     // Без окружения сцена остаётся рабочей: есть hemisphere и два directional.

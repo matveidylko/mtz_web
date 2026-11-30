@@ -53,6 +53,9 @@ if (burger && nav) {
 
 /* ------------------------------------------- активная секция и появление */
 
+const headerBar = $(".site-header");
+const hero = $(".hero");
+
 const sectionIds = ["project", "model", "locations", "technology", "testing", "video", "team", "faq", "docs"];
 const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
 
@@ -74,16 +77,69 @@ if ("IntersectionObserver" in window) {
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        revealObserver.unobserve(entry.target);
+        const element = entry.target;
+        element.classList.add("is-visible");
+        /* Каскадная задержка внутри сетки: снимаем после появления, чтобы не мешала hover-анимациям */
+        const delay = Number(element.dataset.revealDelay || 0);
+        if (delay && !reducedMotion()) {
+          element.style.transitionDelay = `${delay}ms`;
+          window.setTimeout(() => {
+            element.style.transitionDelay = "";
+          }, delay + 720);
+        }
+        revealObserver.unobserve(element);
       });
     },
     { threshold: 0.01, rootMargin: "0px 0px -32px 0px" }
   );
-  $$(".reveal").forEach((element) => revealObserver.observe(element));
+
+  /* Соседние карточки в сетке появляются волной, а не разом */
+  $$(".reveal").forEach((element) => {
+    const parent = element.parentElement;
+    const siblings = parent ? [...parent.children].filter((el) => el.classList.contains("reveal")) : [];
+    if (siblings.length > 1) {
+      const index = siblings.indexOf(element);
+      if (index > 0 && index < 8) element.dataset.revealDelay = String(Math.min(index * 70, 420));
+    }
+    revealObserver.observe(element);
+  });
 } else {
   $$(".reveal").forEach((element) => element.classList.add("is-visible"));
 }
+
+/* --------------------------------------------------- эффекты при прокрутке */
+
+const progressBar = document.createElement("div");
+progressBar.className = "scroll-progress";
+progressBar.setAttribute("aria-hidden", "true");
+document.body.append(progressBar);
+
+let scrollTicking = false;
+
+function updateScrollEffects() {
+  scrollTicking = false;
+  const doc = document.documentElement;
+  const max = doc.scrollHeight - window.innerHeight;
+  const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+  progressBar.style.transform = `scaleX(${progress})`;
+  headerBar?.classList.toggle("is-scrolled", window.scrollY > 10);
+  if (hero && !reducedMotion()) {
+    /* Водяной знак «82.1» уезжает вверх медленнее контента */
+    hero.style.setProperty("--wm-shift", `${Math.min(window.scrollY * 0.16, 110)}px`);
+  }
+}
+
+window.addEventListener(
+  "scroll",
+  () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(updateScrollEffects);
+    }
+  },
+  { passive: true }
+);
+updateScrollEffects();
 
 /* ---------------------------------------------------------------- счётчики */
 

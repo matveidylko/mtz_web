@@ -201,7 +201,21 @@ def json_ld(data: dict) -> str:
                     "addressCountry": "BY",
                 },
             },
-        }
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "inLanguage": meta["lang"],
+            "url": meta["canonical"],
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": item["q"],
+                    "acceptedAnswer": {"@type": "Answer", "text": item["a"]},
+                }
+                for item in data["faq"]["items"]
+            ],
+        },
     ]
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
@@ -286,6 +300,37 @@ def build_404(data: dict) -> None:
     print("  page  404.html")
 
 
+def build_headers(data: dict) -> None:
+    (DIST / "_headers").write_text(
+        """/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/models/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/en/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/404.html
+  Cache-Control: public, max-age=0, must-revalidate
+""",
+        encoding="utf-8",
+    )
+    print("  file  _headers (Cloudflare Pages)")
+
+
 def build_robots_and_sitemap(data: dict, langs: list[str]) -> None:
     base = data["meta"]["base"].rstrip("/")
     (DIST / "robots.txt").write_text(
@@ -324,6 +369,7 @@ def main() -> int:
 
     copy_files()
     build_404(ru)
+    build_headers(ru)
     build_robots_and_sitemap(ru, built)
 
     size = sum(path.stat().st_size for path in DIST.rglob("*") if path.is_file())

@@ -29,7 +29,7 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Russo+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css">
   <link rel="stylesheet" href="/assets/css/extra.css">
   <script type="importmap">
@@ -49,9 +49,10 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="{{ site.short }} — {{ ui.to_top }}">
+      <a class="brand" href="#top">
         <span class="brand-mark">{{ site.brand_mark }}<br>82.1</span>
         <span class="brand-copy"><strong>{{ site.short }}</strong><span>{{ site.tagline }}</span></span>
+        <span class="sr-only">{{ ui.to_top }}</span>
       </a>
       <nav class="main-nav" id="mainNav" aria-label="{{ ui.nav_label }}">
         {% for item in nav %}<a href="{{ item.href }}">{{ item.label }}</a>{% endfor %}

@@ -14,7 +14,7 @@
         </div>
 
         <div class="hero-visual" id="model-viewer">
-          <div class="viewer-heading"><span>{{ viewer.heading }}</span><span class="viewer-status" id="viewerStatus">{{ i18n.viewer.active }}</span></div>
+          <div class="viewer-heading"><span>{{ viewer.heading }}</span><span class="viewer-meta"><span class="viewer-demo" id="viewerDemo" hidden>{{ i18n.viewer.demo }}</span><span class="viewer-status" id="viewerStatus">{{ i18n.viewer.active }}</span></span></div>
           <div class="viewer-frame" id="viewerFrame" tabindex="-1">
             <canvas id="tractor-canvas" tabindex="0" aria-label="{{ viewer.canvas_label }}"></canvas>
             <div class="viewer-fallback" id="viewerFallback" role="status">
@@ -77,7 +77,7 @@
       <div class="container">
         <div class="section-head reveal"><div><span class="section-index">{{ sections.equipment }}</span><h2>{{ equipment.title }}</h2></div><p class="section-lead">{{ equipment.lead }}</p></div>
         <div class="equipment-grid">
-          {% for item in equipment.items %}<button class="equipment-card corner-card" type="button" data-attachment="{{ item.id }}" aria-label="{{ equipment.pick_label }}: {{ item.name }}"><span class="equipment-icon">{% if item.image %}<img src="{{ item.image }}" alt="" width="90" height="65" loading="lazy">{% else %}{{ item.icon|safe }}{% endif %}</span><span class="serial">{{ equipment.serial_label }} / {{ item.number }}</span><h3>{{ item.name }}</h3><p>{{ item.desc }}</p><span class="card-link"><span>{{ item.action }}</span><span aria-hidden="true">↗</span></span></button>
+          {% for item in equipment.items %}<button class="equipment-card corner-card reveal" type="button" data-attachment="{{ item.id }}"><span class="equipment-icon">{% if item.image %}<img src="{{ item.image }}" alt="" width="90" height="65" loading="lazy">{% else %}{{ item.icon|safe }}{% endif %}</span><span class="serial">{{ equipment.serial_label }} / {{ item.number }}</span><h3>{{ item.name }}</h3><p>{{ item.desc }}</p><span class="card-link"><span>{{ item.action }}</span><span aria-hidden="true">↗</span></span></button>
           {% endfor %}
         </div>
         <div class="model-note reveal"><strong>{{ equipment.note_title }}</strong><span>{{ equipment.note }}</span></div>

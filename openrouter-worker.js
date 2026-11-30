@@ -1,12 +1,40 @@
 /**
- * Минимальный Cloudflare Worker-прокси для чата сайта МТЗ 82.1.
- * Храните OPENROUTER_API_KEY только в настройках Worker Secrets, никогда не в index.html.
- * Обязательная переменная окружения: ALLOWED_ORIGIN, например https://example.pages.dev
+ * Cloudflare Worker-прокси для чата сайта «Интерактивная VR-модель МТЗ 82.1».
+ *
+ * Клиент присылает только { messages }. Ключ OpenRouter и выбор модели живут
+ * на сервере — в браузер они не попадают.
+ *
+ * Обязательные переменные (Settings → Variables):
+ *   OPENROUTER_API_KEY  — ключ с openrouter.ai (лучше через Secrets).
+ *   ALLOWED_ORIGIN      — адрес сайта, например https://mtz-vr.pages.dev
+ * Необязательные:
+ *   OPENROUTER_MODEL    — модель (по умолчанию openrouter/free).
+ *   RATE_LIMIT          — запросов в минуту с одного IP (по умолчанию 20).
  */
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
 function json(data, status, cors = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...cors } });
+}
+
+/* Простой rate limit в памяти изолята. Для одного посетителя этого
+   достаточно; полный учёт не нужен — злоупотребление режется и лимитом
+   OpenRouter. */
+const hits = new Map();
+
+function isRateLimited(ip, limit) {
+  const now = Date.now();
+  const bucket = hits.get(ip) || [];
+  const fresh = bucket.filter((time) => now - time < 60000);
+  if (fresh.length >= limit) {
+    hits.set(ip, fresh);
+    return true;
+  }
+  fresh.push(now);
+  hits.set(ip, fresh);
+  if (hits.size > 5000) hits.clear(); // защита от переполнения памяти
+  return false;
 }
 
 export default {
@@ -21,14 +49,26 @@ export default {
     };
 
     if (!allowedOrigin) return json({ error: 'Set ALLOWED_ORIGIN in Worker variables.' }, 500);
-    if (origin !== allowedOrigin) return json({ error: 'Origin is not allowed.' }, 403);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const limit = Number(env.RATE_LIMIT || 20);
+    if (isRateLimited(ip, limit)) {
+      return json({ error: `Rate limit exceeded (${limit} requests per minute).` }, 429, cors);
+    }
+
+    if (origin !== allowedOrigin) return json({ error: 'Origin is not allowed.' }, 403, cors);
     if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, cors);
-    if (!env.OPENROUTER_API_KEY) return json({ error: 'OpenRouter API key is not configured on the server.' }, 503, cors);
+    if (!env.OPENROUTER_API_KEY) {
+      return json({ error: 'OpenRouter API key is not configured on the server.' }, 503, cors);
+    }
 
     try {
       const rawBody = await request.text();
-      if (new TextEncoder().encode(rawBody).length > 18000) return json({ error: 'Request is too large.' }, 413, cors);
+      if (new TextEncoder().encode(rawBody).length > 18000) {
+        return json({ error: 'Request is too large.' }, 413, cors);
+      }
+
       const input = JSON.parse(rawBody);
       if (!Array.isArray(input.messages) || input.messages.length < 1 || input.messages.length > 14) {
         return json({ error: 'Invalid chat messages.' }, 400, cors);
@@ -51,7 +91,7 @@ export default {
           'X-Title': 'Интерактивная VR-модель МТЗ 82.1'
         },
         body: JSON.stringify({
-          model: 'openrouter/free',
+          model: String(env.OPENROUTER_MODEL || 'openrouter/free'),
           messages,
           temperature: 0.35,
           max_tokens: 520
