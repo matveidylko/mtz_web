@@ -1,0 +1,200 @@
+    <section class="hero" id="model" aria-labelledby="heroTitle">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow hero-kicker">{{ hero.eyebrow }}</div>
+          <h1 id="heroTitle">{{ hero.title_html|safe }}</h1>
+          <p class="hero-desc">{{ hero.description }}</p>
+          <div class="hero-actions">
+            {% for action in hero.actions %}<a class="btn{% if action.style == 'secondary' %} secondary{% endif %}" href="{{ action.href }}">{{ action.label }} <span aria-hidden="true">{{ action.arrow }}</span></a>
+            {% endfor %}
+          </div>
+          <div class="hero-specs" id="heroSpecs" aria-label="{{ ui.specs_label }}">
+            {% for stat in hero.stats %}<div class="spec-chip"><strong class="counter" data-target="{{ stat.value }}">0</strong><span>{{ stat.label }}</span></div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="hero-visual" id="model-viewer">
+          <div class="viewer-heading"><span>{{ viewer.heading }}</span><span class="viewer-status" id="viewerStatus">{{ i18n.viewer.active }}</span></div>
+          <div class="viewer-frame" id="viewerFrame" tabindex="-1">
+            <canvas id="tractor-canvas" tabindex="0" aria-label="{{ viewer.canvas_label }}"></canvas>
+            <div class="viewer-fallback" id="viewerFallback" role="status">
+              <svg viewBox="0 0 640 310" role="img" aria-label="{{ viewer.fallback_alt }}">
+                <g stroke="#30363c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+                  <path fill="#B7202E" d="M205 115h155l28 50H190z"/><path fill="#B7202E" d="M348 78h98v90h-98z"/><path fill="#8E1823" d="M351 72h96v15h-96z"/>
+                  <path fill="#9CB5BF" fill-opacity=".65" d="M365 91h66v57h-66z"/><path fill="#9CB5BF" fill-opacity=".65" d="M438 91h-3v57h3z"/>
+                  <path fill="#B7202E" d="M172 164h265l-14 19H162z"/><path fill="#30363c" d="M148 175h55v12h-55z"/>
+                  <circle cx="225" cy="205" r="67" fill="#25292d"/><circle cx="225" cy="205" r="34" fill="#9DA2A1"/><circle cx="428" cy="207" r="43" fill="#25292d"/><circle cx="428" cy="207" r="21" fill="#9DA2A1"/>
+                  <path fill="#B7202E" d="M150 150h145l-4 20H140z"/><path fill="#B7202E" d="M389 163h78l17 17h-93z"/>
+                  <path fill="#30363c" d="M253 49h8v66h-8z"/><path fill="#D6B15E" d="M194 130h17v14h-17z"/>
+                </g>
+              </svg>
+              <p id="viewerFallbackText">{{ viewer.fallback_text }}</p>
+            </div>
+            <div class="viewer-loading" id="viewerLoading">{{ viewer.loading }}</div>
+          </div>
+          <div class="viewer-controls" aria-label="{{ viewer.panel_label }}">
+            <div class="control control-wide"><label for="attachmentSelect">{{ viewer.attachment.label }} <span>01</span></label><select id="attachmentSelect" aria-label="{{ viewer.attachment.aria }}">{% for opt in viewer.attachment.options %}<option value="{{ opt.value }}">{{ opt.label }}</option>{% endfor %}</select></div>
+            <div class="control"><label for="cameraSelect">{{ viewer.camera.label }} <span>02</span></label><select id="cameraSelect" aria-label="{{ viewer.camera.aria }}">{% for opt in viewer.camera.options %}<option value="{{ opt.value }}">{{ opt.label }}</option>{% endfor %}</select></div>
+            <div class="control" id="colorControl"><label for="colorSelect">{{ viewer.color.label }} <span>03</span></label><select id="colorSelect" aria-label="{{ viewer.color.aria }}">{% for opt in viewer.color.options %}<option value="{{ opt.value }}">{{ opt.label }}</option>{% endfor %}</select></div>
+            <div class="control control-wide"><div class="control-label"><span>{{ viewer.autorotate.label }}</span><span>04</span></div><label class="control-check"><input id="autoRotate" type="checkbox" checked> {{ viewer.autorotate.on }}</label><input id="rotateSpeed" type="range" min="0" max="2" step="0.1" value="0.6" aria-label="{{ viewer.autorotate.aria }}"></div>
+            <div class="control" id="explodeControl" hidden><label for="explodeRange">{{ viewer.explode.label }} <span>05</span></label><input id="explodeRange" type="range" min="0" max="1" step="0.01" value="0" aria-label="{{ viewer.explode.aria }}"></div>
+            <div class="control"><label for="backgroundSelect">{{ viewer.background.label }} <span>06</span></label><select id="backgroundSelect" aria-label="{{ viewer.background.aria }}">
+              {% for opt in viewer.background.options %}<option value="{{ opt.value }}">{{ opt.label }}</option>{% endfor %}
+            </select></div>
+          </div>
+          <div class="viewer-actions">
+            <button class="viewer-action" id="resetView" type="button">{{ viewer.reset }}</button>
+            <button class="viewer-action" id="screenshotBtn" type="button">{{ viewer.screenshot }}</button>
+            <button class="viewer-action" id="fullscreenBtn" type="button">{{ viewer.fullscreen }}</button>
+          </div>
+          <p class="viewer-hint">{{ ui.viewer_hint }}</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-label="{{ ui.marquee_label }}"><div class="marquee-track" id="marqueeTrack">{% for item in marquee %}<span>{{ item }} <b>·</b></span>{% endfor %}</div></div>
+
+    <section class="section light-texture" id="project">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.project }}</span><h2>{{ project.title }}</h2></div><p class="section-lead">{{ project.lead }}</p></div>
+        <div class="project-intro reveal"><p>{{ project.intro }}</p><aside class="project-note"><span>{{ project.note_title }}</span><p>{{ project.note }}</p></aside></div>
+        <div class="relevance-grid">
+          {% for item in project.relevance %}<article class="relevance-card corner-card reveal"><span class="num">{{ item.number }} / {{ project.relevance_label }}</span><h3>{{ item.title }}</h3></article>
+          {% endfor %}
+        </div>
+        <div class="comparison-wrap reveal">
+          <div class="comparison-title"><h3>{{ project.comparison_title }}</h3><span>{{ project.comparison_subtitle }}</span></div>
+          <div style="overflow-x:auto"><table class="comparison-table"><thead><tr><th>{{ project.table_heads.name }}</th><th>{{ project.table_heads.kind }}</th><th>{{ project.table_heads.detail }}</th></tr></thead><tbody>
+            {% for row in project.analogs %}<tr><td>{{ row.name }}</td><td>{{ row.kind }}</td><td>{{ row.detail }}</td></tr>
+            {% endfor %}
+          </tbody></table></div>
+        </div>
+        <div class="conclusion reveal"><span class="conclusion-mark">↗</span><p>{{ project.conclusion }}</p></div>
+      </div>
+    </section>
+
+    <section class="section dark" id="equipment">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.equipment }}</span><h2>{{ equipment.title }}</h2></div><p class="section-lead">{{ equipment.lead }}</p></div>
+        <div class="equipment-grid">
+          {% for item in equipment.items %}<button class="equipment-card corner-card" type="button" data-attachment="{{ item.id }}" aria-label="{{ equipment.pick_label }}: {{ item.name }}"><span class="equipment-icon">{% if item.image %}<img src="{{ item.image }}" alt="" width="90" height="65" loading="lazy">{% else %}{{ item.icon|safe }}{% endif %}</span><span class="serial">{{ equipment.serial_label }} / {{ item.number }}</span><h3>{{ item.name }}</h3><p>{{ item.desc }}</p><span class="card-link"><span>{{ item.action }}</span><span aria-hidden="true">↗</span></span></button>
+          {% endfor %}
+        </div>
+        <div class="model-note reveal"><strong>{{ equipment.note_title }}</strong><span>{{ equipment.note }}</span></div>
+      </div>
+    </section>
+
+    <section class="section light-texture" id="locations">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.locations }}</span><h2>{{ locations.title }}</h2></div><p class="section-lead">{{ locations.lead }}</p></div>
+        <div class="locations-grid">
+          {% for item in locations.items %}<article class="location-card corner-card reveal"><span class="location-number">{{ item.number }}</span><div><h3>{{ item.title }}</h3><p>{{ item.desc }}</p></div></article>
+          {% endfor %}
+        </div>
+{% if gallery %}
+        <div class="gallery-block reveal" id="gallery">
+          <div class="gallery-head"><div><h3>{{ gallery.title }}</h3><p>{{ gallery.subtitle }}</p></div><span class="gallery-hint">{{ gallery.hint }}</span></div>
+          <div class="gallery-grid">
+            {% for shot in gallery.items %}<button class="gallery-item" type="button" data-src="{{ shot.src }}" data-caption="{{ shot.caption }}" aria-label="{{ gallery.open_label }}: {{ shot.caption }}"><img src="{{ shot.thumb }}" width="720" height="405" loading="lazy" decoding="async" alt="{{ shot.alt }}"><span class="gallery-caption">{{ shot.caption }}</span></button>
+            {% endfor %}
+          </div>
+        </div>
+{% endif %}
+      </div>
+    </section>
+
+    <section class="section dark" id="technology">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.technology }}</span><h2>{{ technology.title }}</h2></div><p class="section-lead">{{ technology.lead }}</p></div>
+        <div class="tech-grid">
+          {% for card in technology.cards %}<article class="tech-card corner-card reveal"><span class="tech-id">TECH / {{ card.number }}</span><h3>{{ card.title }}</h3><p>{{ card.text }}</p></article>
+          {% endfor %}
+        </div>
+        <div class="stack" id="stackList" aria-label="{{ technology.stack_label }}">{% for item in technology.stack %}<span>{{ item }}</span>{% endfor %}</div>
+      </div>
+    </section>
+
+    <section class="section light-texture" id="testing">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.testing }}</span><h2>{{ testing.title }}</h2></div><p class="section-lead">{{ testing.lead }}</p></div>
+        <div class="comparison-wrap reveal">
+          <div class="comparison-title"><h3>{{ testing.table_title }}</h3><span>{{ testing.table_subtitle }}</span></div>
+          <div style="overflow-x:auto"><table class="comparison-table testing-table"><thead><tr><th>{{ testing.table_heads.defect }}</th><th>{{ testing.table_heads.cause }}</th><th>{{ testing.table_heads.fix }}</th></tr></thead><tbody>
+            {% for row in testing.rows %}<tr><td>{{ row.defect }}</td><td>{{ row.cause }}</td><td>{{ row.fix }}</td></tr>
+            {% endfor %}
+          </tbody></table></div>
+        </div>
+        <div class="conclusion reveal"><span class="conclusion-mark">✓</span><p>{{ testing.summary }}</p></div>
+      </div>
+    </section>
+{% if video.enabled %}
+    <section class="section dark" id="video">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.video }}</span><h2>{{ video.title }}</h2></div><p class="section-lead">{{ video.lead }}</p></div>
+        <div class="video-feature reveal" id="videoFeature"></div>
+        <div class="video-small-grid reveal" id="videoSmallGrid"></div>
+      </div>
+    </section>
+{% endif %}
+    <section class="section dark" id="team">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.team }}</span><h2>{{ team.title }}</h2></div><p class="section-lead">{{ team.lead }}</p></div>
+        <div class="team-columns"><div class="team-group reveal"><h3>{{ team.authors_title }}</h3><div class="team-list">
+          {% for person in team.authors %}<article class="person-card"><span class="person-initials">{{ person.initials }}</span><div><strong>{{ person.name }}</strong><span>{{ person.role }}</span>{% if person.telegram %}<a class="person-link" href="{{ person.telegram }}" target="_blank" rel="noopener">Telegram ↗</a>{% endif %}</div></article>
+          {% endfor %}
+        </div></div><div class="team-group reveal"><h3>{{ team.mentors_title }}</h3><div class="team-list">
+          {% for person in team.mentors %}<article class="person-card"><span class="person-initials">{{ person.initials }}</span><div><strong>{{ person.name }}</strong><span>{{ person.role }}</span></div></article>
+          {% endfor %}
+        </div></div></div>
+        <div class="team-sign">{{ team.sign }}</div>
+      </div>
+    </section>
+
+    <section class="section light-texture" id="faq">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.faq }}</span><h2>{{ faq.title }}</h2></div><p class="section-lead">{{ faq.lead }}</p></div>
+        <div class="faq-grid">
+          <div class="faq-column reveal"><h3>{{ faq.list_title }}</h3><div class="faq-list">
+            {% for item in faq.items %}<details class="faq-item"><summary>{{ item.q }}</summary><div class="faq-answer">{{ item.a }}</div></details>
+            {% endfor %}
+          </div></div>
+          <div class="chat-column reveal"><h3>{{ faq.chat.title }}</h3><div class="chat-box">
+            <div class="chat-top"><strong>{{ faq.chat.badge }}</strong><span class="chat-state" id="chatState">● {{ faq.chat.state }}</span><button class="chat-clear" id="chatClear">{{ faq.chat.clear }}</button></div>
+            <details class="chat-settings" id="chatSettings" hidden>
+              <summary>{{ faq.chat.settings_title }}</summary>
+              <div class="chat-settings-body">
+                <div class="chat-settings-field wide"><label for="chatProxyUrl">{{ faq.chat.proxy_label }}</label><input id="chatProxyUrl" type="url" placeholder="{{ faq.chat.proxy_placeholder }}"></div>
+                <div class="chat-settings-field wide"><label for="chatModel">{{ faq.chat.model_label }}</label><input id="chatModel" type="text" value="openrouter/free" spellcheck="false"></div>
+                <div class="chat-settings-actions"><button type="button" id="chatAiSave">{{ faq.chat.save }}</button><button type="button" class="secondary" id="chatAiDisable">{{ faq.chat.disable }}</button></div>
+                <p class="chat-settings-note" id="chatSettingsStatus">{{ faq.chat.settings_note }}</p>
+              </div>
+            </details>
+            <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="{{ faq.chat.log_label }}"><div class="bubble"><small>{{ faq.chat.assistant }}</small>{{ faq.chat.greeting }}</div></div>
+            <div class="typing" id="typingIndicator">{{ faq.chat.typing }}</div>
+            <div class="chat-suggestions" id="chatSuggestions">{% for item in faq.chat.suggestions %}<button type="button" class="chat-chip" data-prompt="{{ item }}">{{ item }}</button>{% endfor %}</div>
+            <form class="chat-form" id="chatForm"><input id="chatInput" type="text" maxlength="240" placeholder="{{ faq.chat.placeholder }}" aria-label="{{ faq.chat.input_label }}" autocomplete="off"><button type="submit" aria-label="{{ faq.chat.send }}">➜</button></form>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark" id="future">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.future }}</span><h2>{{ future.title }}</h2></div><p class="section-lead">{{ future.lead }}</p></div>
+        <div class="future-grid">
+          {% for item in future.items %}<article class="future-card corner-card reveal"><span class="future-number">{{ item.number }}</span><div><h3>{{ item.title }}</h3><p>{{ item.text }}</p></div></article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+{% if docs %}
+    <section class="section light-texture" id="docs">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ docs.index }}</span><h2>{{ docs.title }}</h2></div><p class="section-lead">{{ docs.lead }}</p></div>
+        <div class="docs-grid">
+          {% for item in docs.items %}<a class="doc-card corner-card reveal" href="{{ item.href }}" download><span class="doc-kind">PDF</span><div class="doc-body"><h3>{{ item.title }}</h3><p>{{ item.desc }}</p></div><span class="doc-meta">{{ item.meta }} <span aria-hidden="true">↓</span></span></a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+{% endif %}

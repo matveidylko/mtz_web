@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="{{ meta.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16181c">
+  <title>{{ meta.title }}</title>
+  <meta name="description" content="{{ meta.description }}">
+  <link rel="canonical" href="{{ meta.canonical }}">
+  <link rel="alternate" hreflang="ru" href="{{ meta.base }}/">
+  <link rel="alternate" hreflang="en" href="{{ meta.base }}/en/">
+  <link rel="alternate" hreflang="x-default" href="{{ meta.base }}/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.project }}">
+  <meta property="og:locale" content="{{ meta.locale }}">
+  <meta property="og:title" content="{{ meta.og_title }}">
+  <meta property="og:description" content="{{ meta.og_description }}">
+  <meta property="og:url" content="{{ meta.canonical }}">
+  {% if meta.og_image %}<meta property="og:image" content="{{ meta.og_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  {% endif %}<meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ meta.og_title }}">
+  <meta name="twitter:description" content="{{ meta.og_description }}">
+  {% if meta.og_image %}<meta name="twitter:image" content="{{ meta.og_image }}">
+  {% endif %}<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/extra.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="application/ld+json">
+{{ jsonld|safe }}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#top">{{ ui.skip }}</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="{{ site.short }} — {{ ui.to_top }}">
+        <span class="brand-mark">{{ site.brand_mark }}<br>82.1</span>
+        <span class="brand-copy"><strong>{{ site.short }}</strong><span>{{ site.tagline }}</span></span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="{{ ui.nav_label }}">
+        {% for item in nav %}<a href="{{ item.href }}">{{ item.label }}</a>{% endfor %}
+      </nav>
+      <a class="btn header-cta" href="{{ hero.cta.href }}">{{ hero.cta.label }} <span aria-hidden="true">↗</span></a>
+      <a class="lang-switch" href="{{ meta.switch_href }}" hreflang="{{ meta.switch_hreflang }}" lang="{{ meta.switch_hreflang }}" title="{{ meta.switch_title }}">{{ meta.switch_label }}</a>
+      <button class="burger" id="burger" aria-label="{{ ui.menu_open }}" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="top">
+{% include "sections.html" %}
+  </main>
+
+{% include "footer.html" %}
+
+{% if gallery %}
+  <dialog class="lightbox" id="lightbox" aria-label="{{ gallery.title }}">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="{{ gallery.close_label }}">✕</button>
+      <button class="lightbox-nav prev" id="lightboxPrev" type="button" aria-label="{{ gallery.prev_label }}">←</button>
+      <figure><img id="lightboxImage" alt=""><figcaption id="lightboxCaption"></figcaption></figure>
+      <button class="lightbox-nav next" id="lightboxNext" type="button" aria-label="{{ gallery.next_label }}">→</button>
+    </div>
+  </dialog>
+{% endif %}
+
+  <script>window.__MTZ_I18N__ = {{ i18n|json|safe }};</script>
+  <script type="module" src="/assets/js/app.js"></script>
+  <script type="module" src="/assets/js/viewer.js"></script>
+</body>
+</html>
