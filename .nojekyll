@@ -1,0 +1,2 @@
+# GitHub Pages: сайт статический, Jekyll не нужен (он падает на Liquid-тегах
+# в TODO_AGENT.md и TODO_USER.md). Файл отключает обработку Jekyll.

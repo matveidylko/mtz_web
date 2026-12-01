@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mtz-vr.pages.dev/sitemap.xml
+Sitemap: https://matveidylko.github.io/mtz_web/sitemap.xml

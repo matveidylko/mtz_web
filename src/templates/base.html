@@ -23,13 +23,13 @@
   <meta name="twitter:title" content="{{ meta.og_title }}">
   <meta name="twitter:description" content="{{ meta.og_description }}">
   {% if meta.og_image %}<meta name="twitter:image" content="{{ meta.og_image }}">
-  {% endif %}<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/static/icon-192.png" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
-  <link rel="manifest" href="/static/manifest.webmanifest">
-  <link rel="stylesheet" href="/assets/css/fonts.css">
-  <link rel="stylesheet" href="/assets/css/site.css">
-  <link rel="stylesheet" href="/assets/css/extra.css">
+  {% endif %}<link rel="icon" href="{{ root }}static/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="{{ root }}static/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="{{ root }}static/apple-touch-icon.png">
+  <link rel="manifest" href="{{ root }}static/manifest.webmanifest">
+  <link rel="stylesheet" href="{{ root }}assets/css/fonts.css">
+  <link rel="stylesheet" href="{{ root }}assets/css/site.css">
+  <link rel="stylesheet" href="{{ root }}assets/css/extra.css">
   <script type="importmap">
     {
       "imports": {
@@ -78,9 +78,9 @@
   </dialog>
 {% endif %}
 
-  <script>window.__MTZ_I18N__ = {{ i18n|json|safe }};</script>
-  <script type="module" src="/assets/js/app.js"></script>
-  <script type="module" src="/assets/js/viewer.js"></script>
+  <script>window.__MTZ_I18N__ = {{ i18n|json|safe }};window.__MTZ_ROOT__ = "{{ root }}";</script>
+  <script type="module" src="{{ root }}assets/js/app.js"></script>
+  <script type="module" src="{{ root }}assets/js/viewer.js"></script>
   {% if cf_analytics %}<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ cf_analytics }}"}'></script>{% endif %}
 </body>
 </html>

@@ -6,10 +6,10 @@
     "description": "A standalone Oculus Quest 2 VR trainer: 12 locations, the anatomy of the MTZ 82.1 tractor, maintenance and driving simulation with attachments. A project by students of the National Children's Technopark, Minsk, 2026.",
     "og_title": "Interactive VR Model of the MTZ 82.1",
     "og_description": "12 locations, tractor anatomy, driving physics and an AI assistant — in one standalone Oculus Quest 2 headset.",
-    "canonical": "https://mtz-vr.pages.dev/en/",
-    "base": "https://mtz-vr.pages.dev",
-    "og_image": "https://mtz-vr.pages.dev/assets/img/og-en.jpg",
-    "switch_href": "/",
+    "canonical": "https://matveidylko.github.io/mtz_web/en/",
+    "base": "https://matveidylko.github.io/mtz_web",
+    "og_image": "https://matveidylko.github.io/mtz_web/assets/img/og-en.jpg",
+    "switch_href": "../",
     "switch_label": "RU",
     "switch_title": "Russian version",
     "switch_hreflang": "ru"
@@ -617,64 +617,64 @@
     "next_label": "Next frame",
     "items": [
       {
-        "src": "/assets/img/gallery/01-winter-tractor.webp",
-        "thumb": "/assets/img/gallery/01-winter-tractor-720.webp",
+        "src": "assets/img/gallery/01-winter-tractor.webp",
+        "thumb": "assets/img/gallery/01-winter-tractor-720.webp",
         "width": 1600,
         "height": 874,
         "caption": "MTZ 82.1 with a snow blade",
         "alt": "Red MTZ 82.1 tractor with a mounted snow blade on a snowy yard"
       },
       {
-        "src": "/assets/img/gallery/02-snow-street.webp",
-        "thumb": "/assets/img/gallery/02-snow-street-720.webp",
+        "src": "assets/img/gallery/02-snow-street.webp",
+        "thumb": "assets/img/gallery/02-snow-street-720.webp",
         "width": 1600,
         "height": 925,
         "caption": "Snow clearing on a city street",
         "alt": "Tractor clearing a snowy city street with a blade"
       },
       {
-        "src": "/assets/img/gallery/03-cabin.webp",
-        "thumb": "/assets/img/gallery/03-cabin-720.webp",
+        "src": "assets/img/gallery/03-cabin.webp",
+        "thumb": "assets/img/gallery/03-cabin-720.webp",
         "width": 1600,
         "height": 910,
         "caption": "Operator's workplace",
         "alt": "View from the cabin: steering wheel, dashboard and the operator's hands in VR"
       },
       {
-        "src": "/assets/img/gallery/04-autodrome.webp",
-        "thumb": "/assets/img/gallery/04-autodrome-720.webp",
+        "src": "assets/img/gallery/04-autodrome.webp",
+        "thumb": "assets/img/gallery/04-autodrome-720.webp",
         "width": 1600,
         "height": 790,
         "caption": "Driving range",
         "alt": "Driving range with cones and markings in a VR location"
       },
       {
-        "src": "/assets/img/gallery/05-field.webp",
-        "thumb": "/assets/img/gallery/05-field-720.webp",
+        "src": "assets/img/gallery/05-field.webp",
+        "thumb": "assets/img/gallery/05-field-720.webp",
         "width": 1541,
         "height": 980,
         "caption": "Field work with a plough",
         "alt": "Blue MTZ 82.1 tractor ploughing a field"
       },
       {
-        "src": "/assets/img/gallery/06-assembly.webp",
-        "thumb": "/assets/img/gallery/06-assembly-720.webp",
+        "src": "assets/img/gallery/06-assembly.webp",
+        "thumb": "assets/img/gallery/06-assembly-720.webp",
         "width": 1426,
         "height": 1020,
         "caption": "Assembly shop",
         "alt": "Assembly shop with rows of tractors in a virtual scene"
       },
       {
-        "src": "/assets/img/gallery/07-history.webp",
-        "thumb": "/assets/img/gallery/07-history-720.webp",
+        "src": "assets/img/gallery/07-history.webp",
+        "thumb": "assets/img/gallery/07-history-720.webp",
         "width": 1600,
         "height": 698,
         "caption": "Factory history and awards",
         "alt": "Factory history stand with an MTZ award in a VR museum"
       },
       {
-        "src": "/assets/img/gallery/08-specs.webp",
-        "thumb": "/assets/img/gallery/08-specs-720.webp",
+        "src": "assets/img/gallery/08-specs.webp",
+        "thumb": "assets/img/gallery/08-specs-720.webp",
         "width": 1600,
         "height": 792,
         "caption": "Technical specifications",
@@ -688,13 +688,13 @@
     "lead": "The project presentation and a printed booklet in PDF — for the jury, partners and exhibitions.",
     "items": [
       {
-        "href": "/assets/docs/presentation.pdf",
+        "href": "assets/docs/presentation.pdf",
         "title": "Project presentation",
         "meta": "PDF · 3.0 MB",
         "desc": "Goals, locations, technology and testing results in 36 slides."
       },
       {
-        "href": "/assets/docs/booklet.pdf",
+        "href": "assets/docs/booklet.pdf",
         "title": "Booklet",
         "meta": "PDF · 0.4 MB",
         "desc": "A short print version: the idea, the equipment and the team."

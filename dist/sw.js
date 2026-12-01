@@ -2,7 +2,7 @@
    Версию подставляет tools/build.py при сборке (хеш стилей/скриптов),
    поэтому после каждого изменения файлов кэш обновляется сам. */
 
-const VERSION = "72c3d7762e";
+const VERSION = "55357cb96d";
 const PREFIX = "mtz-";
 const CACHE = PREFIX + VERSION;
 const RUNTIME = PREFIX + "runtime-" + VERSION;

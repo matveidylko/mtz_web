@@ -272,8 +272,34 @@ def json_ld(data: dict) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
 
-def build_page(lang: str, data: dict, out_dir: Path) -> None:
+def apply_root(data: dict, root: str) -> dict:
+    """Делает пути в контенте относительными к корню сайта.
+
+    root = "" для страницы в корне (RU) и "../" для вложенной (EN):
+    так сайт одинаково работает и в корне домена, и в подкаталоге
+    (например, matveidylko.github.io/mtz_web/).
+    """
     data = dict(data)
+    meta = dict(data["meta"])
+    meta["switch_href"] = root + meta["switch_href"].lstrip("/")
+    data["meta"] = meta
+    data["root"] = root
+
+    for section, fields in (("gallery", ("src", "thumb")), ("docs", ("href",))):
+        block = data.get(section)
+        if not block:
+            continue
+        block = json.loads(json.dumps(block, ensure_ascii=False))
+        for item in block["items"]:
+            for field in fields:
+                if item.get(field, "").startswith("/"):
+                    item[field] = root + item[field].lstrip("/")
+        data[section] = block
+    return data
+
+
+def build_page(lang: str, data: dict, out_dir: Path, root: str = "") -> None:
+    data = apply_root(data, root)
     data["jsonld"] = json_ld(data)
     data["cf_analytics"] = CF_ANALYTICS_TOKEN
     page = render_template("base.html", data)
@@ -326,10 +352,26 @@ def copy_files() -> None:
     print("  assets copied")
 
 
+def build_manifest(base: str) -> None:
+    """Записывает манифест PWA с абсолютными URL (важно для подкаталога на GitHub Pages)."""
+    source = DIST / "static" / "manifest.webmanifest"
+    if not source.exists():
+        return
+    manifest = json.loads(source.read_text(encoding="utf-8"))
+    manifest["start_url"] = base + "/"
+    manifest["scope"] = base + "/"
+    for icon in manifest.get("icons", []):
+        if icon.get("src", "").startswith("/"):
+            icon["src"] = base + icon["src"]
+    source.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("  file  static/manifest.webmanifest (base-aware)")
+
+
 def build_404(ru: dict, en: dict | None) -> None:
-    pages = [("ru", ru, DIST / "404.html", "/", "/en/")]
+    base = ru["meta"]["base"].rstrip("/")
+    pages = [("ru", ru, DIST / "404.html", base + "/", base + "/en/")]
     if en is not None:
-        pages.append(("en", en, DIST / "en" / "404.html", "/en/", "/"))
+        pages.append(("en", en, DIST / "en" / "404.html", base + "/en/", base + "/"))
     for lang, data, target, home, other in pages:
         nf = data["not_found"]
         page = f"""<!doctype html>
@@ -340,9 +382,9 @@ def build_404(ru: dict, en: dict | None) -> None:
 <meta name="theme-color" content="#16181c">
 <meta name="robots" content="noindex">
 <title>404 — {html.escape(data['site']['project'])}</title>
-<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/fonts.css">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="icon" href="{base}/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{base}/assets/css/fonts.css">
+<link rel="stylesheet" href="{base}/assets/css/site.css">
 </head>
 <body>
 <main class="section light-texture" style="min-height:100vh;display:grid;place-items:center;text-align:center">
@@ -442,15 +484,16 @@ def main() -> int:
     if ru is None:
         print("error: src/content/ru.json not found", file=sys.stderr)
         return 1
-    build_page("ru", ru, DIST)
+    build_page("ru", ru, DIST, root="")
     built.append("ru")
 
     en = load_content("en")
     if en is not None:
-        build_page("en", en, DIST / "en")
+        build_page("en", en, DIST / "en", root="../")
         built.append("en")
 
     copy_files()
+    build_manifest(ru["meta"]["base"].rstrip("/"))
     build_sw()
     build_404(ru, en)
     build_headers(ru)

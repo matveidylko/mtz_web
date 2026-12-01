@@ -56,8 +56,13 @@ docs/          ai-setup.md, MAINTENANCE.md
 
 ## Публикация
 
-Выходная папка — `dist/` (Cloudflare Pages: build command `python tools/build.py`,
-output `dist`). `dist/_headers` уже содержит кэш-политику и security-заголовки.
+Выходная папка — `dist/`. Деплой автоматический: GitHub Actions
+(`.github/workflows/deploy.yml`) собирает `python tools/build.py` на каждый пуш
+в `main` и публикует `dist/` на GitHub Pages:
+<https://matveidylko.github.io/mtz_web/>
+
+Все пути в сборке относительные к корню сайта, поэтому та же папка
+пригодна и для Cloudflare Pages (там работает `_headers` с кэш-политикой).
 
 Чат через OpenRouter — по инструкции `docs/ai-setup.md`; без Worker чат отвечает
 из локальной базы.

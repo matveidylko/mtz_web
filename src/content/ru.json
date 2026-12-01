@@ -6,10 +6,10 @@
     "description": "Автономный VR-тренажёр на Oculus Quest 2: 12 локаций, устройство трактора МТЗ 82.1, обслуживание и симуляция управления с навесным оборудованием. Проект учащихся Национального детского технопарка, Минск, 2026.",
     "og_title": "Интерактивная VR-модель МТЗ 82.1",
     "og_description": "12 локаций, устройство трактора, физика движения и ИИ-ассистент — в одном автономном VR-шлеме Oculus Quest 2.",
-    "canonical": "https://mtz-vr.pages.dev/",
-    "base": "https://mtz-vr.pages.dev",
-    "og_image": "https://mtz-vr.pages.dev/assets/img/og-ru.jpg",
-    "switch_href": "/en/",
+    "canonical": "https://matveidylko.github.io/mtz_web/",
+    "base": "https://matveidylko.github.io/mtz_web",
+    "og_image": "https://matveidylko.github.io/mtz_web/assets/img/og-ru.jpg",
+    "switch_href": "en/",
     "switch_label": "EN",
     "switch_title": "Английская версия",
     "switch_hreflang": "en"
@@ -604,64 +604,64 @@
     "next_label": "Следующий кадр",
     "items": [
       {
-        "src": "/assets/img/gallery/01-winter-tractor.webp",
-        "thumb": "/assets/img/gallery/01-winter-tractor-720.webp",
+        "src": "assets/img/gallery/01-winter-tractor.webp",
+        "thumb": "assets/img/gallery/01-winter-tractor-720.webp",
         "width": 1600,
         "height": 874,
         "caption": "Трактор МТЗ 82.1 с отвалом",
         "alt": "Красный трактор МТЗ 82.1 с навесным отвалом на заснеженной площадке"
       },
       {
-        "src": "/assets/img/gallery/02-snow-street.webp",
-        "thumb": "/assets/img/gallery/02-snow-street-720.webp",
+        "src": "assets/img/gallery/02-snow-street.webp",
+        "thumb": "assets/img/gallery/02-snow-street-720.webp",
         "width": 1600,
         "height": 925,
         "caption": "Уборка снега на городской улице",
         "alt": "Трактор расчищает заснеженную городскую улицу отвалом"
       },
       {
-        "src": "/assets/img/gallery/03-cabin.webp",
-        "thumb": "/assets/img/gallery/03-cabin-720.webp",
+        "src": "assets/img/gallery/03-cabin.webp",
+        "thumb": "assets/img/gallery/03-cabin-720.webp",
         "width": 1600,
         "height": 910,
         "caption": "Рабочее место оператора",
         "alt": "Вид из кабины: руль, приборная панель и руки оператора в VR"
       },
       {
-        "src": "/assets/img/gallery/04-autodrome.webp",
-        "thumb": "/assets/img/gallery/04-autodrome-720.webp",
+        "src": "assets/img/gallery/04-autodrome.webp",
+        "thumb": "assets/img/gallery/04-autodrome-720.webp",
         "width": 1600,
         "height": 790,
         "caption": "Трактородром",
         "alt": "Трактородром с конусами и разметкой в VR-локации"
       },
       {
-        "src": "/assets/img/gallery/05-field.webp",
-        "thumb": "/assets/img/gallery/05-field-720.webp",
+        "src": "assets/img/gallery/05-field.webp",
+        "thumb": "assets/img/gallery/05-field-720.webp",
         "width": 1541,
         "height": 980,
         "caption": "Работа в поле с плугом",
         "alt": "Синий трактор МТЗ 82.1 пашет поле с плугом"
       },
       {
-        "src": "/assets/img/gallery/06-assembly.webp",
-        "thumb": "/assets/img/gallery/06-assembly-720.webp",
+        "src": "assets/img/gallery/06-assembly.webp",
+        "thumb": "assets/img/gallery/06-assembly-720.webp",
         "width": 1426,
         "height": 1020,
         "caption": "Сборочный цех",
         "alt": "Сборочный цех с рядами тракторов в виртуальной сцене"
       },
       {
-        "src": "/assets/img/gallery/07-history.webp",
-        "thumb": "/assets/img/gallery/07-history-720.webp",
+        "src": "assets/img/gallery/07-history.webp",
+        "thumb": "assets/img/gallery/07-history-720.webp",
         "width": 1600,
         "height": 698,
         "caption": "История завода и награды",
         "alt": "Стенд истории завода с наградой МТЗ в VR-музее"
       },
       {
-        "src": "/assets/img/gallery/08-specs.webp",
-        "thumb": "/assets/img/gallery/08-specs-720.webp",
+        "src": "assets/img/gallery/08-specs.webp",
+        "thumb": "assets/img/gallery/08-specs-720.webp",
         "width": 1600,
         "height": 792,
         "caption": "Технические характеристики",
@@ -675,13 +675,13 @@
     "lead": "Презентация проекта и печатный буклет в PDF — для жюри, партнёров и выставок.",
     "items": [
       {
-        "href": "/assets/docs/presentation.pdf",
+        "href": "assets/docs/presentation.pdf",
         "title": "Презентация проекта",
         "meta": "PDF · 3,0 МБ",
         "desc": "Цели, локации, технологии и результаты испытаний на 36 слайдах."
       },
       {
-        "href": "/assets/docs/booklet.pdf",
+        "href": "assets/docs/booklet.pdf",
         "title": "Буклет",
         "meta": "PDF · 0,4 МБ",
         "desc": "Короткая версия для печати: суть проекта, оборудование, команда."

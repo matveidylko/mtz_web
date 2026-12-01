@@ -327,7 +327,8 @@ if (qrBox) {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {
+    const root = window.__MTZ_ROOT__ || "./";
+    navigator.serviceWorker.register(root + "sw.js").catch(() => {
       /* без service worker сайт работает как обычно */
     });
   });

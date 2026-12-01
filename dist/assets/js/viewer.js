@@ -172,7 +172,7 @@ function init() {
     const slot = SLOTS[key];
     return new Promise((resolve, reject) => {
       loader.load(
-        `/models/${slot.file}`,
+        `${window.__MTZ_ROOT__ || "./"}models/${slot.file}`,
         (gltf) => {
           const root = gltf.scene;
           root.rotation.y = slot.rotationY;
