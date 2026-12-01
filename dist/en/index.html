@@ -292,12 +292,12 @@
     <section class="section light-texture" id="project">
       <div class="container">
         <div class="section-head reveal"><div><span class="section-index">01 / OVERVIEW</span><h2>About the project</h2></div><p class="section-lead">A digital exhibition, a learning environment and a practical simulator in one standalone VR application.</p></div>
-        <div class="project-intro reveal"><p>Belarusian machinery is regularly shown at international exhibitions, but transporting and maintaining full-size equipment is expensive. The VR application solves this: a complete demonstration, training and workflow simulation on a single standalone VR headset, with no PC and no internet.</p><aside class="project-note"><span>Why it matters</span><p>Show the capabilities of Belarusian engineering and let people study the machine without delivering the real tractor, a separate computer or a permanent network connection.</p></aside></div>
+        <div class="project-intro reveal"><p>Belarusian machinery is regularly shown at international exhibitions, but transporting and maintaining full-size equipment is expensive. The VR application solves this: a complete demonstration, training and workflow simulation on a single standalone VR headset, with no PC and no internet — for exhibitions, schools and corporate training.</p><aside class="project-note"><span>Why it matters</span><p>Show the capabilities of Belarusian engineering and let people study the machine without delivering the real tractor, a separate computer or a permanent network connection.</p></aside></div>
         <div class="relevance-grid">
           <article class="relevance-card corner-card reveal"><span class="num">01 / FACTOR</span><h3>Visualisation of large-scale objects</h3></article>
           <article class="relevance-card corner-card reveal"><span class="num">02 / FACTOR</span><h3>Demonstration, training and simulation in one app</h3></article>
           <article class="relevance-card corner-card reveal"><span class="num">03 / FACTOR</span><h3>Lower logistics costs</h3></article>
-          <article class="relevance-card corner-card reveal"><span class="num">04 / FACTOR</span><h3>Safe introductory training</h3></article>
+          <article class="relevance-card corner-card reveal"><span class="num">04 / FACTOR</span><h3>Safe training and career guidance</h3></article>
           
         </div>
         <div class="comparison-wrap reveal">
@@ -337,9 +337,9 @@
           <article class="location-card corner-card reveal"><span class="location-number">02</span><div><h3>History and specifications</h3><p>Stands with an audio guide, factory awards and an AI avatar in a redesigned hangar.</p></div></article>
           <article class="location-card corner-card reveal"><span class="location-number">03</span><div><h3>Assembly shop</h3><p>An animated assembly of the engine, transmission, cabin and running gear on a conveyor.</p></div></article>
           <article class="location-card corner-card reveal"><span class="location-number">04</span><div><h3>Exterior anatomy</h3><p>Highlighted components, parts that slide out and annotations.</p></div></article>
-          <article class="location-card corner-card reveal"><span class="location-number">05</span><div><h3>Interior anatomy</h3><p>Engine, transmission and hydraulics in a cutaway view.</p></div></article>
+          <article class="location-card corner-card reveal"><span class="location-number">05</span><div><h3>Interior anatomy</h3><p>Engine, transmission and hydraulics in high detail.</p></div></article>
           <article class="location-card corner-card reveal"><span class="location-number">06</span><div><h3>Cabin</h3><p>A dashboard with dynamic readouts, controls and VR interaction zones.</p></div></article>
-          <article class="location-card corner-card reveal"><span class="location-number">07</span><div><h3>Maintenance</h3><p>A pre-departure checklist: tyres, fluids, oil, fasteners and cleanliness; brush, wrench and pressure gauge.</p></div></article>
+          <article class="location-card corner-card reveal"><span class="location-number">07</span><div><h3>Maintenance</h3><p>A pre-departure checklist: tyres, fluids, fuel, oil, fasteners and cleanliness; brush, wrench and pressure gauge.</p></div></article>
           <article class="location-card corner-card reveal"><span class="location-number">08</span><div><h3>Field work</h3><p>Ploughing, a furrow with ridges and a soil texture change.</p></div></article>
           <article class="location-card corner-card reveal"><span class="location-number">09</span><div><h3>Free driving</h3><p>A driving range with cones and checkpoints; steering wheel, gearbox and parking brake.</p></div></article>
           <article class="location-card corner-card reveal"><span class="location-number">10</span><div><h3>Driving with a trailer</h3><p>Terrain, Low/High ranges, the inertia of the combination and braking.</p></div></article>
@@ -370,7 +370,7 @@
       <div class="container">
         <div class="section-head reveal"><div><span class="section-index">04 / ENGINEERING</span><h2>Technology and physics</h2></div><p class="section-lead">The simulation is built around the interaction of mechanics, vehicle physics, the environment and VR controllers.</p></div>
         <div class="tech-grid">
-          <article class="tech-card corner-card reveal"><span class="tech-id">TECH / 01</span><h3>Engine and transmission</h3><p>A non-linear torque curve, an operating range of 1000–2100 rpm, a Low/High gearbox, engine braking, rev-matching on downshifts, a stall system, fuel consumption (130 L tank) and engine temperature.</p></article>
+          <article class="tech-card corner-card reveal"><span class="tech-id">TECH / 01</span><h3>Engine and transmission</h3><p>A non-linear torque curve, an operating range of 1000–2100 rpm, 6 gears + N/R, a Low/High gearbox, engine braking, rev-matching on downshifts, a stall system, fuel consumption (130 L tank) and engine temperature.</p></article>
           <article class="tech-card corner-card reveal"><span class="tech-id">TECH / 02</span><h3>Suspension and steering</h3><p>Springs and dampers, suspension travel, downforce, a lowered centre of mass, Ackermann steering geometry, a 28° steering limit and two-handed wheel grip.</p></article>
           <article class="tech-card corner-card reveal"><span class="tech-id">TECH / 03</span><h3>Trailer physics</h3><p>A ConfigurableJoint, four WheelColliders with longitudinal and lateral friction curves, proportional braking, angular velocity limits and a drawbar drawn with a LineRenderer.</p></article>
           <article class="tech-card corner-card reveal"><span class="tech-id">TECH / 04</span><h3>Environment shaders</h3><p>Snow — CustomRenderTexture and blur; grass — DrawMeshInstancedIndirect and a compute shader with frustum culling and LOD; ploughing — rewriting the Terrain alphamaps and height map.</p></article>
@@ -384,7 +384,7 @@
 
     <section class="section light-texture" id="testing">
       <div class="container">
-        <div class="section-head reveal"><div><span class="section-index">05 / TESTING</span><h2>Testing and debugging</h2></div><p class="section-lead">Defects found while testing the APK build on the headset, and the fixes that made it into the final version.</p></div>
+        <div class="section-head reveal"><div><span class="section-index">05 / TESTING</span><h2>Testing and debugging</h2></div><p class="section-lead">13 defects found while testing the APK build on the headset, and the fixes that made it into the final version.</p></div>
         <div class="comparison-wrap reveal">
           <div class="comparison-title"><h3>Fix log</h3><span>DEFECT → CAUSE → FIX</span></div>
           <div style="overflow-x:auto"><table class="comparison-table testing-table"><thead><tr><th>Defect</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
@@ -399,6 +399,7 @@
             <tr><td>Posts flew off incorrectly on impact</td><td>Wrong mass and inertia</td><td>Mass/Drag and elasticity tuning</td></tr>
             <tr><td>Snow shifted, the shader disabled in the APK</td><td>Thresholds and render mode</td><td>Blur, positionThreshold/angleThreshold, Single Pass Instanced</td></tr>
             <tr><td>Grass lowered the frame rate</td><td>Excessive geometry density</td><td>DrawMeshInstanced, shorter distance and lower density</td></tr>
+            <tr><td>The ploughing terrain changed too sharply</td><td>Excessive deformation intensity</td><td>PlowTriggerSpawner: distance threshold and depth coefficients</td></tr>
             <tr><td>The AI assistant did not respond</td><td>Groq unavailable in Belarus</td><td>Moved to OpenRouter and a new avatar</td></tr>
             
           </tbody></table></div>
@@ -474,7 +475,7 @@
       <div class="container">
         <div class="section-head reveal"><div><span class="section-index">09 / MATERIALS</span><h2>Download materials</h2></div><p class="section-lead">The project presentation and a printed booklet in PDF — for the jury, partners and exhibitions.</p></div>
         <div class="docs-grid">
-          <a class="doc-card corner-card reveal" href="/assets/docs/presentation.pdf" download><span class="doc-kind">PDF</span><div class="doc-body"><h3>Project presentation</h3><p>Goals, locations, technology and testing results in 20 slides.</p></div><span class="doc-meta">PDF · 3.0 MB <span aria-hidden="true">↓</span></span></a>
+          <a class="doc-card corner-card reveal" href="/assets/docs/presentation.pdf" download><span class="doc-kind">PDF</span><div class="doc-body"><h3>Project presentation</h3><p>Goals, locations, technology and testing results in 36 slides.</p></div><span class="doc-meta">PDF · 3.0 MB <span aria-hidden="true">↓</span></span></a>
           <a class="doc-card corner-card reveal" href="/assets/docs/booklet.pdf" download><span class="doc-kind">PDF</span><div class="doc-body"><h3>Booklet</h3><p>A short print version: the idea, the equipment and the team.</p></div><span class="doc-meta">PDF · 0.4 MB <span aria-hidden="true">↓</span></span></a>
           
         </div>
@@ -515,7 +516,7 @@
         <nav class="footer-links" aria-label="Footer navigation"><a href="#project">Project</a><a href="#model">3D model</a><a href="#locations">Locations</a><a href="#technology">Technology</a><a href="#testing">Testing</a><a href="#team">Team</a><a href="#faq">FAQ</a><a href="#docs">Materials</a><a href="#contacts">Contacts</a></nav>
         <a class="back-top" href="#top" aria-label="Back to top">↑</a>
       </div>
-      <div class="footer-bottom"><span>Project site · MTZ 82.1 VR model</span><span>RESEARCH AND EDUCATION PROJECT / 2026</span></div>
+      <div class="footer-bottom"><span>Project site · MTZ 82.1 VR model</span><span>RESEARCH PROJECT / 2026</span></div>
     </div>
   </footer>
 

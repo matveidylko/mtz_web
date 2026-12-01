@@ -261,7 +261,7 @@
       {
         "number": "05",
         "title": "Interior anatomy",
-        "desc": "Engine, transmission and hydraulics in a cutaway view."
+        "desc": "Engine, transmission and hydraulics in high detail."
       },
       {
         "number": "06",
@@ -352,7 +352,7 @@
   },
   "testing": {
     "title": "Testing and debugging",
-    "lead": "Defects found while testing the APK build on the headset, and the fixes that made it into the final version.",
+    "lead": "13 defects found while testing the APK build on the headset, and the fixes that made it into the final version.",
     "table_title": "Fix log",
     "table_subtitle": "DEFECT → CAUSE → FIX",
     "table_heads": {
@@ -415,6 +415,11 @@
         "defect": "Grass lowered the frame rate",
         "cause": "Excessive geometry density",
         "fix": "DrawMeshInstanced, shorter distance and lower density"
+      },
+      {
+        "defect": "The ploughing terrain changed too sharply",
+        "cause": "Excessive deformation intensity",
+        "fix": "PlowTriggerSpawner: distance threshold and depth coefficients"
       },
       {
         "defect": "The AI assistant did not respond",
@@ -583,7 +588,7 @@
   "footer": {
     "org": "NATIONAL CHILDREN'S TECHNOPARK · MINSK · 2026",
     "note": "Project site · MTZ 82.1 VR model",
-    "legal": "RESEARCH AND EDUCATION PROJECT / 2026"
+    "legal": "RESEARCH PROJECT / 2026"
   },
   "not_found": {
     "label": "ERROR / 404",
