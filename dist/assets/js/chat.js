@@ -78,21 +78,39 @@ function setBusy(value) {
 }
 
 function addBubble(text, who) {
-  if (!log) return;
+  if (!log) return null;
   const bubble = document.createElement("div");
   bubble.className = `bubble ${who === "user" ? "user" : ""}`;
   const label = document.createElement("small");
   label.textContent = who === "user" ? T.you || "Вы" : T.assistant || "Ассистент";
-  bubble.append(label, document.createTextNode(String(text)));
+  const body = document.createTextNode(String(text));
+  bubble.append(label, body);
   log.append(bubble);
   log.scrollTop = log.scrollHeight;
+  return { bubble, body };
+}
+
+function setBubbleText(ref, text) {
+  if (!ref) return;
+  ref.body.nodeValue = String(text);
+  log.scrollTop = log.scrollHeight;
+}
+
+function extractAnswer(data) {
+  const answer = data?.choices?.[0]?.message?.content;
+  if (typeof answer === "string" && answer.trim()) return answer.trim();
+  if (Array.isArray(answer)) {
+    const joined = answer.map((part) => (typeof part === "string" ? part : part?.text || "")).join("").trim();
+    if (joined) return joined;
+  }
+  throw new Error(T.err_empty || "the model returned an empty answer");
 }
 
 function endpoint() {
   return AI.proxyUrl.trim();
 }
 
-async function requestRemote() {
+async function requestRemote(onToken) {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 45000);
   try {
@@ -101,20 +119,54 @@ async function requestRemote() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal: controller.signal,
-      body: JSON.stringify({ messages }),
+      body: JSON.stringify({ messages, stream: true }),
     });
-    const data = await response.json().catch(() => ({}));
+
     if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
       if (response.status === 413) throw new Error(T.err_413 || "the request is too large");
       if (response.status === 429) throw new Error(T.err_429 || "too many requests");
       throw new Error(data?.error?.message || data?.message || `HTTP ${response.status}`);
     }
-    const answer = data?.choices?.[0]?.message?.content;
-    if (typeof answer === "string" && answer.trim()) return answer.trim();
-    if (Array.isArray(answer)) {
-      const joined = answer.map((part) => (typeof part === "string" ? part : part?.text || "")).join("").trim();
-      if (joined) return joined;
+
+    /* Старый Worker без стриминга ответит обычным JSON — поддерживаем и его. */
+    const type = response.headers.get("content-type") || "";
+    if (!type.includes("text/event-stream") || !response.body) {
+      return extractAnswer(await response.json().catch(() => ({})));
     }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let answer = "";
+    let finished = false;
+    while (!finished) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      let lineEnd;
+      while ((lineEnd = buffer.indexOf("\n")) !== -1) {
+        const line = buffer.slice(0, lineEnd).trim();
+        buffer = buffer.slice(lineEnd + 1);
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (payload === "[DONE]") {
+          finished = true;
+          break;
+        }
+        try {
+          const event = JSON.parse(payload);
+          const delta = event?.choices?.[0]?.delta?.content ?? event?.choices?.[0]?.message?.content;
+          if (typeof delta === "string" && delta) {
+            answer += delta;
+            onToken?.(answer);
+          }
+        } catch {
+          /* комментарии/keep-alive пропускаем */
+        }
+      }
+    }
+    if (answer.trim()) return answer.trim();
     throw new Error(T.err_empty || "the model returned an empty answer");
   } finally {
     window.clearTimeout(timeout);
@@ -135,29 +187,45 @@ async function ask(question) {
   history.push({ role: "user", content: clean });
 
   try {
-    let answer;
+    let answer = "";
+    let streamed = null;
     if (endpoint()) {
       setState(T.remote || "● OPENROUTER");
       try {
-        answer = await requestRemote();
+        answer = await requestRemote((text) => {
+          if (!streamed) {
+            streamed = addBubble("", "assistant");
+            typing?.classList.remove("show");
+          }
+          setBubbleText(streamed, text);
+        });
         setState(T.connected || "● AI CONNECTED");
+        if (streamed) setBubbleText(streamed, answer);
+        else addBubble(answer, "assistant");
       } catch (error) {
-        const local = findAnswer(clean);
-        setState(T.fallback_state || "● LOCAL FALLBACK");
-        answer = local
-          ? (T.ai_fallback || "The AI is unavailable ({error}). Answer from the local knowledge base:\n\n{answer}")
-              .replace("{error}", error.message)
-              .replace("{answer}", local)
-          : (T.ai_error || "Could not reach the AI: {error}. Check your connection or rephrase the question.").replace(
-              "{error}",
-              error.message
-            );
+        if (streamed && streamed.body.nodeValue.trim()) {
+          /* Поток уже показал часть ответа — оставляем её как есть. */
+          answer = streamed.body.nodeValue.trim();
+          setState(T.fallback_state || "● LOCAL FALLBACK");
+        } else {
+          const local = findAnswer(clean);
+          setState(T.fallback_state || "● LOCAL FALLBACK");
+          answer = local
+            ? (T.ai_fallback || "The AI is unavailable ({error}). Answer from the local knowledge base:\n\n{answer}")
+                .replace("{error}", error.message)
+                .replace("{answer}", local)
+            : (T.ai_error || "Could not reach the AI: {error}. Check your connection or rephrase the question.").replace(
+                "{error}",
+                error.message
+              );
+          addBubble(answer, "assistant");
+        }
       }
     } else {
       answer = findAnswer(clean) || FALLBACK;
       if (!reducedMotion()) await new Promise((resolve) => window.setTimeout(resolve, 320));
+      addBubble(answer, "assistant");
     }
-    addBubble(answer, "assistant");
     history.push({ role: "assistant", content: answer });
     if (history.length > 8) history.splice(0, history.length - 8);
   } finally {

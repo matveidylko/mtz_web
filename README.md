@@ -13,11 +13,13 @@
 
 | Раздел | Содержимое |
 |---|---|
-| Hero + 3D-вьюер | интерактивная GLB-модель: агрегаты, ракурсы, окраска, автоповорот, разнесение узлов, фон, PNG-скриншот, полный экран |
+| Hero + 3D-вьюер | интерактивная GLB-модель: агрегаты, ракурсы, окраска, автоповорот, разнесение узлов, фон, PNG-скриншот с плашкой, полный экран |
 | Галерея | 8 реальных скриншотов приложения + лайтбокс (←/→, Esc, свайп) |
 | Материалы | PDF-презентация и буклет (прямые ссылки) |
-| Чат | демо-ассистент по фактам проекта; облачный режим включается после деплоя Worker |
+| Контакты | благодарности, авторы и QR-код на текущий адрес сайта |
+| Чат | демо-ассистент по фактам проекта; облачный режим со стримингом включается после деплоя Worker |
 | RU / EN | `/` — русская версия, `/en/` — английская, переключатель в шапке |
+| Офлайн | service worker кэширует страницы, стили, скрипты и шрифты |
 
 ## Запуск локально
 
@@ -33,6 +35,7 @@ python -m http.server 8123 -d dist   # http://localhost:8123
 ```bash
 python tools/prepare_media.py            # перегенерация галереи/OG/иконок (Pillow)
 python tools/make_placeholder_models.py  # перегенерация временных GLB-заглушек
+python tools/fetch_fonts.py              # перекачать локальные шрифты (нужен интернет)
 ```
 
 ## Структура
@@ -41,12 +44,13 @@ python tools/make_placeholder_models.py  # перегенерация време
 src/
   templates/   base.html, sections.html, footer.html
   content/     ru.json, en.json, chat-facts.json (факты и локальные ответы чата)
-  css/         site.css (базовый), extra.css (добавки)
-  js/          app.js, viewer.js (three.js), chat.js, config.js
-assets/        img/gallery, img/og-*.jpg, docs/*.pdf
+  css/         site.css (базовый), extra.css (добавки), fonts.css (генерируется)
+  js/          app.js, viewer.js (three.js), chat.js, config.js, qr-lib.js
+  sw.js        service worker (собирается в dist/sw.js)
+assets/        img/gallery, img/og-*.jpg, docs/*.pdf, fonts/*.woff2
 models/        5 GLB (сейчас заглушки, помечены бейджем «ДЕМО-МОДЕЛЬ»)
 dist/          готовый сайт (deploy-артефакт)
-tools/         build.py, prepare_media.py, make_placeholder_models.py
+tools/         build.py, prepare_media.py, make_placeholder_models.py, fetch_fonts.py
 docs/          ai-setup.md, MAINTENANCE.md
 ```
 

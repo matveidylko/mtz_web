@@ -81,6 +81,9 @@ export default {
         return { role, content };
       });
 
+      // Потоковый режим: клиент получает SSE-чанки и печатает ответ по мере генерации.
+      const wantStream = input.stream === true;
+
       // Модель задаётся на сервере, чтобы публичный клиент не мог выбрать платную модель.
       const upstream = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -88,15 +91,28 @@ export default {
           'Authorization': `Bearer ${env.OPENROUTER_API_KEY}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': allowedOrigin,
-          'X-Title': 'Интерактивная VR-модель МТЗ 82.1'
+          'X-Title': 'Интерактивная VR-модель МТЗ 82.1',
+          ...(wantStream ? { 'Accept': 'text/event-stream' } : {})
         },
         body: JSON.stringify({
           model: String(env.OPENROUTER_MODEL || 'openrouter/free'),
           messages,
           temperature: 0.35,
-          max_tokens: 520
+          max_tokens: 520,
+          ...(wantStream ? { stream: true } : {})
         })
       });
+
+      if (wantStream && upstream.ok && upstream.body) {
+        return new Response(upstream.body, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/event-stream; charset=utf-8',
+            'Cache-Control': 'no-store',
+            ...cors
+          }
+        });
+      }
 
       const responseText = await upstream.text();
       return new Response(responseText, {

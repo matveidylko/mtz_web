@@ -21,3 +21,9 @@
 
 /404.html
   Cache-Control: public, max-age=0, must-revalidate
+
+/en/404.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate

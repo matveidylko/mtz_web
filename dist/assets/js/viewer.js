@@ -414,7 +414,52 @@ function init() {
 
   $("#screenshotBtn")?.addEventListener("click", () => {
     renderer.render(scene, camera);
-    canvas.toBlob((blob) => {
+
+    /* Плашка с названием проекта и адресом сайта в правом нижнем углу. */
+    const stamp = (source) => {
+      const out = document.createElement("canvas");
+      out.width = source.width;
+      out.height = source.height;
+      const ctx = out.getContext("2d");
+      if (!ctx) return null;
+      ctx.drawImage(source, 0, 0);
+
+      const base = Math.min(out.width, out.height);
+      const pad = Math.round(base * 0.028);
+      const titleSize = Math.round(base * 0.036);
+      const subSize = Math.round(base * 0.022);
+      const host = location.hostname.replace(/^www\./, "");
+      const title = "МТЗ 82.1 · VR";
+
+      ctx.font = `700 ${titleSize}px "Golos Text", sans-serif`;
+      const titleWidth = ctx.measureText(title).width;
+      ctx.font = `500 ${subSize}px "JetBrains Mono", monospace`;
+      const hostWidth = host ? ctx.measureText(host).width : 0;
+
+      const boxWidth = Math.max(titleWidth, hostWidth) + pad * 2 + Math.round(titleSize * 0.5);
+      const boxHeight = pad * 2 + titleSize + (host ? subSize + Math.round(pad * 0.5) : 0);
+      const x = out.width - boxWidth - pad;
+      const y = out.height - boxHeight - pad;
+
+      ctx.fillStyle = "rgba(22,24,28,.82)";
+      ctx.fillRect(x, y, boxWidth, boxHeight);
+      ctx.fillStyle = "#B7202E";
+      ctx.fillRect(x, y, Math.max(4, Math.round(titleSize * 0.34)), boxHeight);
+
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#F2EFE6";
+      ctx.font = `700 ${titleSize}px "Golos Text", sans-serif`;
+      ctx.fillText(title, x + pad + Math.round(titleSize * 0.55), y + pad);
+      if (host) {
+        ctx.fillStyle = "#B9B5A9";
+        ctx.font = `500 ${subSize}px "JetBrains Mono", monospace`;
+        ctx.fillText(host, x + pad + Math.round(titleSize * 0.55), y + pad + titleSize + Math.round(pad * 0.4));
+      }
+      return out;
+    };
+
+    const stamped = stamp(canvas);
+    (stamped || canvas).toBlob((blob) => {
       if (!blob) return;
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);

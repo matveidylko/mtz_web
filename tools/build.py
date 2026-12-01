@@ -10,6 +10,7 @@ Usage:  python tools/build.py
 from __future__ import annotations
 
 import html
+import hashlib
 import json
 import re
 import shutil
@@ -21,6 +22,10 @@ SRC = ROOT / "src"
 TEMPLATES = SRC / "templates"
 CONTENT = SRC / "content"
 DIST = ROOT / "dist"
+
+# Cloudflare Web Analytics: вставить токен из панели Cloudflare (Workers & Pages →
+# Web Analytics → сайт → JS snippet). Пусто — сниппет в страницы не попадает.
+CF_ANALYTICS_TOKEN = ""
 
 TAG_RE = re.compile(r"{%\s*(.*?)\s*%}", re.S)
 VAR_RE = re.compile(r"{{\s*(.*?)\s*}}", re.S)
@@ -217,12 +222,60 @@ def json_ld(data: dict) -> str:
             ],
         },
     ]
+
+    # Хлебные крошки: главная + разделы страницы (якоря).
+    home_name = "Главная" if meta["lang"] == "ru" else "Home"
+    crumbs = [{"@type": "ListItem", "position": 1, "name": home_name, "item": meta["canonical"]}]
+    for index, item in enumerate(data.get("nav", []), start=2):
+        crumbs.append(
+            {
+                "@type": "ListItem",
+                "position": index,
+                "name": item["label"],
+                "item": meta["canonical"].split("#")[0] + item["href"],
+            }
+        )
+    contacts = data.get("contacts") or {}
+    if contacts.get("enabled"):
+        crumbs.append(
+            {
+                "@type": "ListItem",
+                "position": len(crumbs) + 1,
+                "name": contacts["nav_label"],
+                "item": meta["canonical"].split("#")[0] + "#contacts",
+            }
+        )
+    payload.append(
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": crumbs,
+        }
+    )
+
+    # VideoObject — только когда видео-блок включён.
+    video = data.get("video") or {}
+    if video.get("enabled"):
+        for item in video.get("items", []):
+            payload.append(
+                {
+                    "@context": "https://schema.org",
+                    "@type": "VideoObject",
+                    "name": item["title"],
+                    "description": item["desc"],
+                    "thumbnailUrl": f"https://img.youtube.com/vi/{item['id']}/hqdefault.jpg",
+                    "embedUrl": f"https://www.youtube-nocookie.com/embed/{item['id']}",
+                    "inLanguage": meta["lang"],
+                }
+            )
+
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
 
 def build_page(lang: str, data: dict, out_dir: Path) -> None:
     data = dict(data)
     data["jsonld"] = json_ld(data)
+    data["cf_analytics"] = CF_ANALYTICS_TOKEN
     page = render_template("base.html", data)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(page, encoding="utf-8")
@@ -273,31 +326,55 @@ def copy_files() -> None:
     print("  assets copied")
 
 
-def build_404(data: dict) -> None:
-    page = f"""<!doctype html>
-<html lang="{data['meta']['lang']}">
+def build_404(ru: dict, en: dict | None) -> None:
+    pages = [("ru", ru, DIST / "404.html", "/", "/en/")]
+    if en is not None:
+        pages.append(("en", en, DIST / "en" / "404.html", "/en/", "/"))
+    for lang, data, target, home, other in pages:
+        nf = data["not_found"]
+        page = f"""<!doctype html>
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16181c">
 <meta name="robots" content="noindex">
 <title>404 — {html.escape(data['site']['project'])}</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
 <main class="section light-texture" style="min-height:100vh;display:grid;place-items:center;text-align:center">
 <div class="container">
-<p class="section-index">ОШИБКА / 404</p>
-<h1 style="font-size:clamp(40px,10vw,96px);margin:0 0 18px">Страница не найдена</h1>
-<p class="section-lead" style="margin:0 auto 28px">Такой страницы нет. Вернитесь на главную — там 3D-модель, 12 локаций и описание проекта.</p>
-<a class="btn" href="/">На главную</a>
+<p class="section-index">{html.escape(nf['label'])}</p>
+<h1 style="font-size:clamp(40px,10vw,96px);margin:0 0 18px">{html.escape(nf['title'])}</h1>
+<p class="section-lead" style="margin:0 auto 28px">{html.escape(nf['lead'])}</p>
+<p><a class="btn" href="{home}">{html.escape(nf['home'])}</a>
+<a class="btn secondary" href="{other}" style="margin-left:10px">{html.escape(nf['other'])}</a></p>
 </div>
 </main>
 </body>
 </html>
 """
-    (DIST / "404.html").write_text(page, encoding="utf-8")
-    print("  page  404.html")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(page, encoding="utf-8")
+        print(f"  page  {target.relative_to(DIST)}")
+
+
+def build_sw() -> None:
+    """Собирает dist/sw.js с версией по хешу стилей и скриптов."""
+    hasher = hashlib.sha256()
+    for name in ("fonts.css", "site.css", "extra.css"):
+        path = DIST / "assets" / "css" / name
+        if path.exists():
+            hasher.update(path.read_bytes())
+    for path in sorted((DIST / "assets" / "js").glob("*.js")):
+        hasher.update(path.read_bytes())
+    version = hasher.hexdigest()[:10]
+    source = (SRC / "sw.js").read_text(encoding="utf-8").replace("__SW_VERSION__", version)
+    (DIST / "sw.js").write_text(source, encoding="utf-8")
+    print(f"  file  sw.js (version {version})")
 
 
 def build_headers(data: dict) -> None:
@@ -324,6 +401,12 @@ def build_headers(data: dict) -> None:
   Cache-Control: public, max-age=0, must-revalidate
 
 /404.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/en/404.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sw.js
   Cache-Control: public, max-age=0, must-revalidate
 """,
         encoding="utf-8",
@@ -368,7 +451,8 @@ def main() -> int:
         built.append("en")
 
     copy_files()
-    build_404(ru)
+    build_sw()
+    build_404(ru, en)
     build_headers(ru)
     build_robots_and_sitemap(ru, built)
 

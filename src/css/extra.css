@@ -130,3 +130,28 @@ body.lightbox-open{overflow:hidden}
   .gallery-block.reveal:not(.is-visible) .gallery-item img{transform:none}
 }
 
+/* --------------------------------------------------- спасибо / контакты */
+
+.contacts-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:stretch}
+.contacts-card{padding:30px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.contacts-thanks{font-size:15px;line-height:1.75;color:var(--steel);margin:0;max-width:52ch}
+.contacts-people{display:flex;flex-direction:column;gap:10px}
+.contacts-label{font:600 10px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
+.contacts-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.contacts-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.contacts-person-name{font-weight:600;color:var(--ink);font-size:13px}
+.contacts-person-role{font:11px var(--font-mono);color:var(--steel)}
+.contacts-list a{font:600 10px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--red);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+.contacts-list a:hover{color:var(--ink)}
+.contacts-qr{padding:24px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.qr-box{width:172px;height:172px;padding:10px;background:#fff;border:1px solid #D8D3C6;display:grid;place-items:center}
+.qr-box svg{display:block;width:100%;height:100%}
+.qr-url{font:600 11px var(--font-mono);color:var(--ink);word-break:break-all}
+.qr-meta{display:flex;flex-direction:column;gap:4px;align-items:center}
+.qr-note{font:10px var(--font-mono);color:var(--steel);letter-spacing:.06em;text-transform:uppercase}
+@media (max-width:860px){
+  .contacts-grid{grid-template-columns:1fr}
+  .contacts-card{padding:22px}
+}
+
+

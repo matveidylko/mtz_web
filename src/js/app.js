@@ -1,6 +1,7 @@
 /* Общие интеракции страницы: меню, появление секций, счётчики, бегущая строка, чат. */
 
 import "./chat.js";
+import { qrcode } from "./qr-lib.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -304,3 +305,30 @@ $$(".video-play").forEach((button) => {
 /* ---------------------------------------------------------------- чат */
 
 // Чат инициализируется побочным эффектом модуля chat.js.
+
+/* --------------------------------------------------- QR-код и адрес сайта */
+
+const qrBox = $("#qrBox");
+if (qrBox) {
+  const url = location.origin + location.pathname;
+  const qrUrl = $("#qrUrl");
+  if (qrUrl) qrUrl.textContent = url.replace(/^https?:\/\//, "").replace(/\/$/, "") || url;
+  try {
+    const qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    qrBox.innerHTML = qr.createSvgTag(5, 2);
+  } catch {
+    qrBox.textContent = url;
+  }
+}
+
+/* --------------------------------------- офлайн-shell (service worker) */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      /* без service worker сайт работает как обычно */
+    });
+  });
+}

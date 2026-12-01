@@ -76,6 +76,7 @@
     "faq": "07 / HELP CENTER",
     "future": "08 / ROADMAP",
     "docs": "09 / MATERIALS",
+    "contacts": "10 / CONTACTS",
     "video": "06 / MEDIA"
   },
   "hero": {
@@ -133,7 +134,7 @@
   "project": {
     "title": "About the project",
     "lead": "A digital exhibition, a learning environment and a practical simulator in one standalone VR application.",
-    "intro": "Belarusian machinery is regularly shown at international exhibitions, but transporting and maintaining full-size equipment is expensive. The VR application solves this: a complete demonstration, training and workflow simulation on a single standalone VR headset, with no PC and no internet.",
+    "intro": "Belarusian machinery is regularly shown at international exhibitions, but transporting and maintaining full-size equipment is expensive. The VR application solves this: a complete demonstration, training and workflow simulation on a single standalone VR headset, with no PC and no internet — for exhibitions, schools and corporate training.",
     "note_title": "Why it matters",
     "note": "Show the capabilities of Belarusian engineering and let people study the machine without delivering the real tractor, a separate computer or a permanent network connection.",
     "relevance_label": "FACTOR",
@@ -152,7 +153,7 @@
       },
       {
         "number": "04",
-        "title": "Safe introductory training"
+        "title": "Safe training and career guidance"
       }
     ],
     "comparison_title": "How it differs from existing solutions",
@@ -270,7 +271,7 @@
       {
         "number": "07",
         "title": "Maintenance",
-        "desc": "A pre-departure checklist: tyres, fluids, oil, fasteners and cleanliness; brush, wrench and pressure gauge."
+        "desc": "A pre-departure checklist: tyres, fluids, fuel, oil, fasteners and cleanliness; brush, wrench and pressure gauge."
       },
       {
         "number": "08",
@@ -307,7 +308,7 @@
       {
         "number": "01",
         "title": "Engine and transmission",
-        "text": "A non-linear torque curve, an operating range of 1000–2100 rpm, a Low/High gearbox, engine braking, rev-matching on downshifts, a stall system, fuel consumption (130 L tank) and engine temperature."
+        "text": "A non-linear torque curve, an operating range of 1000–2100 rpm, 6 gears + N/R, a Low/High gearbox, engine braking, rev-matching on downshifts, a stall system, fuel consumption (130 L tank) and engine temperature."
       },
       {
         "number": "02",
@@ -584,6 +585,23 @@
     "note": "Project site · MTZ 82.1 VR model",
     "legal": "RESEARCH AND EDUCATION PROJECT / 2026"
   },
+  "not_found": {
+    "label": "ERROR / 404",
+    "title": "Page not found",
+    "lead": "This page does not exist. Go back to the home page — the 3D model, 12 locations and the project overview are there.",
+    "home": "Go to home page",
+    "other": "Русская версия"
+  },
+  "contacts": {
+    "enabled": true,
+    "title": "Thank you for your interest",
+    "lead": "Open the site on your phone — point the camera at the QR code or save the address.",
+    "thanks": "Thanks to the students, mentors and the National Children's Technopark for supporting the project.",
+    "qr_label": "Site QR code",
+    "qr_note": "Links to the current site address",
+    "authors_label": "Contact the authors",
+    "nav_label": "Contacts"
+  },
   "gallery": {
     "title": "What it looks like",
     "subtitle": "8 screenshots from the VR application",
@@ -668,7 +686,7 @@
         "href": "/assets/docs/presentation.pdf",
         "title": "Project presentation",
         "meta": "PDF · 3.0 MB",
-        "desc": "Goals, locations, technology and testing results in 20 slides."
+        "desc": "Goals, locations, technology and testing results in 36 slides."
       },
       {
         "href": "/assets/docs/booklet.pdf",

@@ -52,7 +52,14 @@ export const AI = { proxyUrl: "https://mtz-chat-proxy.<account>.workers.dev", ..
 - валидация тела: только `{ messages }`, 1–14 сообщений, роли system/user/assistant;
 - лимит тела 18 000 байт (413), лимит частоты 429;
 - модель фиксируется на сервере — клиент не может выбрать платную;
+- **стриминг**: при `{ messages, stream: true }` Worker проксирует SSE-поток
+  OpenRouter и отдаёт `Content-Type: text/event-stream`; при ошибке апстрима
+  возвращается обычный JSON, клиент это понимает;
 - `temperature 0.35`, `max_tokens 520` — короткие ответы по теме проекта.
+
+После обновления `openrouter-worker.js` вставьте новый код в Worker и нажмите
+Deploy. Старый Worker без стриминга тоже совместим: `chat.js` читает обычный
+JSON-ответ и просто показывает его целиком.
 
 ## Ограничения
 

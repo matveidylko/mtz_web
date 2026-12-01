@@ -218,3 +218,26 @@
       </div>
     </section>
 {% endif %}
+{% if contacts.enabled %}
+    <section class="section light-texture" id="contacts">
+      <div class="container">
+        <div class="section-head reveal"><div><span class="section-index">{{ sections.contacts }}</span><h2>{{ contacts.title }}</h2></div><p class="section-lead">{{ contacts.lead }}</p></div>
+        <div class="contacts-grid">
+          <article class="contacts-card corner-card reveal">
+            <p class="contacts-thanks">{{ contacts.thanks }}</p>
+            <div class="contacts-people">
+              <span class="contacts-label">{{ team.authors_title }}</span>
+              <ul class="contacts-list">
+                {% for person in team.authors %}<li><span class="contacts-person-name">{{ person.name }}</span><span class="contacts-person-role">{{ person.role }}</span>{% if person.telegram %}<a href="https://t.me/{{ person.telegram }}" rel="noopener" target="_blank">Telegram</a>{% endif %}{% if person.email %}<a href="mailto:{{ person.email }}">{{ person.email }}</a>{% endif %}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </article>
+          <article class="contacts-qr corner-card reveal">
+            <div class="qr-box" id="qrBox" role="img" aria-label="{{ contacts.qr_label }}"></div>
+            <div class="qr-meta"><span class="qr-url" id="qrUrl"></span><span class="qr-note">{{ contacts.qr_note }}</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+{% endif %}
