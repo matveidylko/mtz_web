@@ -5,7 +5,7 @@ export const CHAT_FACTS = {
       "format": "Работает автономно на Oculus Quest 2 (Android APK), без ПК, серверов и интернета. У ИИ-ассистента есть офлайн-контур.",
       "locations": "12 локаций: главное меню (ангар), история и ТТХ, сборочный цех, внешнее устройство, внутреннее устройство, кабина, техническое обслуживание, работа в поле, свободное вождение, езда с прицепом, уборка снега, покос травы.",
       "equipment": "4 агрегата: плуг (деформация почвы), отвал (уборка снега по карте высот), прицеп (ConfigurableJoint и 4 WheelCollider), роторная косилка (GPU-инстансинг травы).",
-      "engine": "ДВС Д-243, 81 л.с., диапазон 1000–2100 об/мин, нелинейная кривая момента, КПП Low/High, передачи + N/R, заглохание, торможение двигателем, перегазовка, температура и расход топлива.",
+      "engine": "ДВС Д-243, 81 л.с., полный привод 4×4, бак 130 л, диапазон 1000–2100 об/мин, нелинейная кривая момента, КПП Low/High, передачи + N/R, заглохание, торможение двигателем, перегазовка, температура и расход топлива.",
       "chassis": "Пружины и демпферы, ход подвески, прижимная сила, смещённый центр масс, геометрия Аккермана, предел поворота 28°, двуручный хват руля.",
       "vr": "XR Interaction Toolkit и OpenXR: реалистичный хват, позиционирование пальцев, рычаги, тумблеры, ключ зажигания, свеча ЭФП, вибрация кабины, приборы с динамической индикацией.",
       "ai": "ИИ-ассистент: локальная база знаний, затем OpenRouter (google/gemma-4-26b-a4b-it:free), затем офлайн-fallback. Android STT/TTS, push-to-talk, 3D-аватар «Мисс Спид», режимы «Кабина» и «Музей», контекст телеметрии.",
@@ -76,9 +76,15 @@ export const CHAT_FACTS = {
           "лошад",
           "81",
           "оборот",
-          "момент"
+          "момент",
+          "ттх",
+          "характеристик",
+          "бак",
+          "130",
+          "4x4",
+          "4×4"
         ],
-        "answer": "В модели используется ДВС Д-243 мощностью 81 л. с. Реализованы нелинейная кривая крутящего момента, диапазон 1000–2100 об/мин, контроль температуры и расхода топлива."
+        "answer": "В модели используется ДВС Д-243 мощностью 81 л. с., полный привод 4×4 и бак объёмом 130 л. Реализованы нелинейная кривая крутящего момента, диапазон 1000–2100 об/мин, контроль температуры и расхода топлива."
       },
       {
         "keywords": [
@@ -257,10 +263,20 @@ export const CHAT_FACTS = {
           "красн",
           "син",
           "окраск",
-          "модель",
-          "3d"
+          "историческ"
         ],
-        "answer": "3D-модель на этом сайте можно вращать, менять ракурс и окраску, включать автоповорот и делать скриншот. Полный набор сценариев доступен в VR-приложении на Oculus Quest 2."
+        "answer": "В проекте предусмотрены два варианта окраски: красный — современный, синий — исторический. Цвет переключается в панели управления 3D-вьюера на этой странице; там же можно вращать модель, менять ракурс, включать автоповорот и делать скриншот."
+      },
+      {
+        "keywords": [
+          "примен",
+          "образован",
+          "профориент",
+          "экспозиц",
+          "выставк",
+          "музей"
+        ],
+        "answer": "VR-модель может применяться на выставках и в образовательной среде, а также для профориентационного знакомства с машиностроением. Виртуальная экспозиция позволяет изучать внешний вид, устройство и рабочие сценарии трактора без транспортировки натурного образца."
       }
     ]
   },
@@ -270,7 +286,7 @@ export const CHAT_FACTS = {
       "format": "Runs standalone on the Oculus Quest 2 (Android APK), without a PC, servers or internet. The AI assistant has an offline tier.",
       "locations": "12 locations: main menu (hangar), history and specifications, assembly shop, exterior anatomy, interior anatomy, cabin, maintenance, field work, free driving, driving with a trailer, snow clearing, grass mowing.",
       "equipment": "4 attachments: plough (soil deformation), snow blade (snow clearing via a height map), trailer (ConfigurableJoint and 4 WheelColliders), rotary mower (GPU grass instancing).",
-      "engine": "D-243 diesel engine, 81 hp, 1000–2100 rpm range, non-linear torque curve, Low/High gearbox, gears + N/R, stalling, engine braking, rev-matching, temperature and fuel consumption.",
+      "engine": "D-243 diesel engine, 81 hp, 4×4 drivetrain, 130 L fuel tank, 1000–2100 rpm range, non-linear torque curve, Low/High gearbox, gears + N/R, stalling, engine braking, rev-matching, temperature and fuel consumption.",
       "chassis": "Springs and dampers, suspension travel, downforce, lowered centre of mass, Ackermann steering geometry, 28° steering limit, two-handed wheel grip.",
       "vr": "XR Interaction Toolkit and OpenXR: realistic grip, finger positioning, levers, switches, ignition key, glow plug, cabin vibration, instruments with dynamic readouts.",
       "ai": "AI assistant: local knowledge base, then OpenRouter (google/gemma-4-26b-a4b-it:free), then an offline fallback. Android STT/TTS, push-to-talk, the 'Miss Speed' 3D avatar, 'Cabin' and 'Museum' modes, telemetry context.",
@@ -340,9 +356,15 @@ export const CHAT_FACTS = {
           "horsepower",
           "81",
           "rpm",
-          "torque"
+          "torque",
+          "specs",
+          "specifications",
+          "tank",
+          "130",
+          "4x4",
+          "4wd"
         ],
-        "answer": "The model uses a D-243 diesel engine rated at 81 hp. It implements a non-linear torque curve, a 1000–2100 rpm range, and temperature and fuel consumption control."
+        "answer": "The model uses a D-243 diesel engine rated at 81 hp, a 4×4 drivetrain and a 130 L fuel tank. It implements a non-linear torque curve, a 1000–2100 rpm range, and temperature and fuel consumption control."
       },
       {
         "keywords": [
@@ -518,10 +540,22 @@ export const CHAT_FACTS = {
           "red",
           "blue",
           "paint",
-          "model",
-          "3d"
+          "historical"
         ],
-        "answer": "The 3D model on this site can be rotated, viewed from different angles, repainted, auto-rotated and captured as a screenshot. The full set of scenarios is available in the VR application on the Oculus Quest 2."
+        "answer": "The project ships with two paint schemes: red — the modern one, blue — the historical one. The colour is switched in the 3D viewer controls on this page; there you can also rotate the model, change the angle, enable auto-rotation and take a screenshot."
+      },
+      {
+        "keywords": [
+          "use",
+          "application",
+          "education",
+          "career",
+          "orientation",
+          "exhibition",
+          "museum",
+          "showcase"
+        ],
+        "answer": "The VR model can be used at exhibitions and in education, and for career orientation in mechanical engineering. The virtual exhibit lets visitors study the tractor's look, anatomy and work scenarios without transporting the real machine."
       }
     ]
   }

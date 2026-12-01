@@ -6,7 +6,7 @@
           <p class="hero-desc">{{ hero.description }}</p>
           <div class="hero-actions">
             {% for action in hero.actions %}<a class="btn{% if action.style == 'secondary' %} secondary{% endif %}" href="{{ action.href }}">{{ action.label }} <span aria-hidden="true">{{ action.arrow }}</span></a>
-            {% endfor %}
+            {% endfor %}{% if video.enabled %}<a class="btn secondary" href="#video">{{ video.hero_label }} <span aria-hidden="true">▶</span></a>{% endif %}
           </div>
           <div class="hero-specs" id="heroSpecs" aria-label="{{ ui.specs_label }}">
             {% for stat in hero.stats %}<div class="spec-chip"><strong class="counter" data-target="{{ stat.value }}">0</strong><span>{{ stat.label }}</span></div>{% endfor %}
@@ -131,8 +131,28 @@
     <section class="section dark" id="video">
       <div class="container">
         <div class="section-head reveal"><div><span class="section-index">{{ sections.video }}</span><h2>{{ video.title }}</h2></div><p class="section-lead">{{ video.lead }}</p></div>
-        <div class="video-feature reveal" id="videoFeature"></div>
-        <div class="video-small-grid reveal" id="videoSmallGrid"></div>
+        <div class="video-feature reveal" id="videoFeature">{% for item in video.items %}{% if item.main %}
+          <article class="video-card video-main">
+            <div class="video-frame" data-video-id="{{ item.id }}">
+              <div class="video-placeholder">{{ video.placeholder_main }}<br><small>YOUTUBE / {{ item.id }}</small></div>
+              <img src="https://img.youtube.com/vi/{{ item.id }}/hqdefault.jpg" alt="{{ video.preview_alt }}: {{ item.title }}" loading="lazy">
+              <button class="video-play" type="button" aria-label="{{ video.play_aria }}: {{ item.title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19 12 7 4.5Z"/></svg></button>
+            </div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.desc }}</p>
+          </article>{% endif %}{% endfor %}
+        </div>
+        <div class="video-small-grid reveal" id="videoSmallGrid">{% for item in video.items %}{% if not item.main %}
+          <article class="video-card">
+            <div class="video-frame" data-video-id="{{ item.id }}">
+              <div class="video-placeholder">{{ video.placeholder_small }}<br><small>YOUTUBE / {{ item.id }}</small></div>
+              <img src="https://img.youtube.com/vi/{{ item.id }}/hqdefault.jpg" alt="{{ video.preview_alt }}: {{ item.title }}" loading="lazy">
+              <button class="video-play" type="button" aria-label="{{ video.play_aria }}: {{ item.title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19 12 7 4.5Z"/></svg></button>
+            </div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.desc }}</p>
+          </article>{% endif %}{% endfor %}
+        </div>
       </div>
     </section>
 {% endif %}

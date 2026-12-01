@@ -279,6 +279,28 @@ if (galleryItems.length && lightbox && typeof lightbox.showModal === "function")
   });
 }
 
+/* ------------------------------------------------------------ видео-блок */
+
+$$(".video-play").forEach((button) => {
+  button.addEventListener("click", () => {
+    const frame = button.closest(".video-frame");
+    const id = frame?.dataset.videoId;
+    if (!id || /^VIDEO_ID/i.test(id)) {
+      const note = document.createElement("div");
+      note.className = "video-placeholder is-visible";
+      note.textContent = "Добавьте реальный YouTube ID";
+      frame.replaceChildren(note);
+      return;
+    }
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+    iframe.title = button.getAttribute("aria-label") || "Video";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    frame.replaceChildren(iframe);
+  });
+});
+
 /* ---------------------------------------------------------------- чат */
 
 // Чат инициализируется побочным эффектом модуля chat.js.

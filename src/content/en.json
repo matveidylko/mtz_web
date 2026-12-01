@@ -124,7 +124,7 @@
     "1000–2100 rpm",
     "LOW/HIGH GEARBOX",
     "ACKERMANN STEERING",
-    "OFFLINE AI ASSISTANT",
+    "OFFLINE AI AVATAR",
     "OPENXR",
     "UNITY",
     "BLENDER",
@@ -307,7 +307,7 @@
       {
         "number": "01",
         "title": "Engine and transmission",
-        "text": "A non-linear torque curve, an operating range of 1000–2100 rpm, a Low/High gearbox, engine braking, rev-matching on downshifts, a stall system, fuel consumption and engine temperature."
+        "text": "A non-linear torque curve, an operating range of 1000–2100 rpm, a Low/High gearbox, engine braking, rev-matching on downshifts, a stall system, fuel consumption (130 L tank) and engine temperature."
       },
       {
         "number": "02",
@@ -322,7 +322,7 @@
       {
         "number": "04",
         "title": "Environment shaders",
-        "text": "Snow — a height map and blur; grass — DrawMeshInstancedIndirect and a compute shader with frustum culling and LOD; ploughing — rewriting the Terrain alphamaps and height map."
+        "text": "Snow — CustomRenderTexture and blur; grass — DrawMeshInstancedIndirect and a compute shader with frustum culling and LOD; ploughing — rewriting the Terrain alphamaps and height map."
       },
       {
         "number": "05",
@@ -345,7 +345,8 @@
       "OpenXR",
       "Oculus Quest 2",
       "OpenRouter",
-      "Android STT/TTS"
+      "Android STT/TTS",
+      "STABLE FRAME RATE"
     ]
   },
   "testing": {
@@ -425,7 +426,36 @@
   "video": {
     "enabled": false,
     "title": "Video demonstration",
-    "lead": "Short clips about the virtual exhibition, driving physics and the voice assistant."
+    "lead": "Short clips about the virtual exhibition, driving physics and the voice assistant.",
+    "nav_label": "Video",
+    "hero_label": "Video demonstration",
+    "play_aria": "Play video",
+    "preview_alt": "Video preview",
+    "placeholder_main": "VR MODEL DEMO",
+    "placeholder_small": "VIDEO CLIP",
+    "items": [
+      {
+        "id": "yg4666zqVAc",
+        "title": "Project demonstration",
+        "desc": "The main video: an introduction to the VR model and its capabilities.",
+        "main": true
+      },
+      {
+        "id": "yg4666zqVAc",
+        "title": "Location tour",
+        "desc": "The museum part and the work scenarios."
+      },
+      {
+        "id": "yg4666zqVAc",
+        "title": "Driving physics",
+        "desc": "Controlling the tractor and the behaviour of the trailer."
+      },
+      {
+        "id": "yg4666zqVAc",
+        "title": "AI assistant",
+        "desc": "Voice interaction with the 'Miss Speed' avatar."
+      }
+    ]
   },
   "team": {
     "title": "Project team",

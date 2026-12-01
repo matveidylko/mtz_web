@@ -55,7 +55,7 @@
         <span class="sr-only">{{ ui.to_top }}</span>
       </a>
       <nav class="main-nav" id="mainNav" aria-label="{{ ui.nav_label }}">
-        {% for item in nav %}<a href="{{ item.href }}">{{ item.label }}</a>{% endfor %}
+        {% for item in nav %}<a href="{{ item.href }}">{{ item.label }}</a>{% endfor %}{% if video.enabled %}<a href="#video">{{ video.nav_label }}</a>{% endif %}
       </nav>
       <a class="btn header-cta" href="{{ hero.cta.href }}">{{ hero.cta.label }} <span aria-hidden="true">↗</span></a>
       <a class="lang-switch" href="{{ meta.switch_href }}" hreflang="{{ meta.switch_hreflang }}" lang="{{ meta.switch_hreflang }}" title="{{ meta.switch_title }}">{{ meta.switch_label }}</a>
