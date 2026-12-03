@@ -9,7 +9,7 @@
     "canonical": "https://matveidylko.github.io/mtz_web/en/",
     "base": "https://matveidylko.github.io/mtz_web",
     "og_image": "https://matveidylko.github.io/mtz_web/assets/img/og-en.jpg",
-    "switch_href": "../",
+    "switch_href": "",
     "switch_label": "RU",
     "switch_title": "Russian version",
     "switch_hreflang": "ru"
