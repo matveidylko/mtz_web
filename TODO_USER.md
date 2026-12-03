@@ -184,7 +184,7 @@ YouTube ID **`yg4666zqVAc`** (похоже, заглушка). Он уже пр�
 ## B7. ИИ-чат / Worker (опционально)
 
 - [ ] Задеплоить `openrouter-worker.js` в Cloudflare Workers.
-- [ ] Добавить переменную `ALLOWED_ORIGIN` = точный адрес сайта.
+- [ ] Добавить переменную `ALLOWED_ORIGIN` = `https://matveidylko.github.io` (или точный адрес сайта).
 - [ ] Добавить секрет `OPENROUTER_API_KEY`.
 - [ ] Прислать URL Worker (вида `https://....workers.dev`).
 - [ ] После обновления кода Worker (добавлен стриминг ответов) — вставить
@@ -196,22 +196,26 @@ YouTube ID **`yg4666zqVAc`** (похоже, заглушка). Он уже пр�
 
 ## B7a. Аналитика (по желанию)
 
-- [ ] Cloudflare Pages → Web Analytics → добавить сайт → скопировать токен из
-  JS-сниппета и прислать агенту (он вставит в `CF_ANALYTICS_TOKEN`).
-- [ ] Или включить «Automatic setup» в панели Cloudflare — тогда сниппет не нужен.
+Сайт теперь на GitHub Pages, поэтому сниппет Cloudflare Web Analytics не
+подключится автоматически. Варианты:
+- [ ] Cloudflare Web Analytics для домена, если позже переедем на Cloudflare Pages.
+- [ ] Или Яндекс.Метрика / Plausible / Umami — прислать токен/код, агент вставит
+  в `CF_ANALYTICS_TOKEN` (переменная в `tools/build.py`).
+- [ ] Или оставить без аналитики — сайт полностью статический.
 
 ---
 
 ## B8. Домен и деплой
 
-- [ ] Определиться с URL: `https://mtz-vr.pages.dev` или свой домен.
-- [ ] Установить Git (или GitHub Desktop) — в среде агента git нет.
-- [ ] Запушить изменения в GitHub.
-- [ ] Cloudflare Pages → Settings → Build:
-  - Build command: **пусто** (или `python tools/build.py`, если Python доступен в билд-образе).
-  - Output directory: **`dist`**.
-- [ ] Прислать финальный URL — от него зависят QR и OG-ссылки.
-- [ ] Проверить, что старый сайт не сломался (если деплой ручной — загрузить содержимое `dist`).
+- [x] URL определён: <https://matveidylko.github.io/mtz_web/> (canonical/OG/sitemap
+  уже настроены на него).
+- [x] Git/GitHub Desktop установлены; изменения запушены.
+- [x] GitHub Pages переключён на **GitHub Actions**: `.github/workflows/deploy.yml`
+  собирает `dist/` на каждый пуш в `main`. Jekyll больше не используется.
+- [x] Старый корневой `index.html` удалён из деплоя (копия — в `src/legacy/`).
+- [ ] Если нужен свой домен (например, `mtz-vr.by`): добавить `CNAME`, прописать
+  DNS, поменять `meta.base`/`canonical` в `ru.json` и `en.json`.
+- [ ] Проверить превью ссылки в Telegram после финального домена.
 
 ---
 

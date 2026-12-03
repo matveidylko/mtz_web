@@ -49,9 +49,10 @@ src/
   sw.js        service worker (собирается в dist/sw.js)
 assets/        img/gallery, img/og-*.jpg, docs/*.pdf, fonts/*.woff2
 models/        5 GLB (сейчас заглушки, помечены бейджем «ДЕМО-МОДЕЛЬ»)
-dist/          готовый сайт (deploy-артефакт)
+dist/          готовый сайт (deploy-артефакт, в git не коммитится)
 tools/         build.py, prepare_media.py, make_placeholder_models.py, fetch_fonts.py
 docs/          ai-setup.md, MAINTENANCE.md
+.github/       workflows/deploy.yml — сборка и публикация на GitHub Pages
 ```
 
 ## Публикация

@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://matveidylko.github.io/mtz_web/sitemap.xml

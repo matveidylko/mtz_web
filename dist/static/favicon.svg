@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="МТЗ 82.1">
-  <rect width="64" height="64" fill="#16181C"/>
-  <rect x="3" y="3" width="58" height="58" fill="none" stroke="#B7202E" stroke-width="4"/>
-  <rect x="9" y="9" width="16" height="9" fill="#B7202E"/>
-  <path d="M9 44h46" stroke="#F3EFE6" stroke-width="3"/>
-  <text x="32" y="40" fill="#F3EFE6" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle" letter-spacing="1">82.1</text>
-</svg>

@@ -20,8 +20,8 @@
 | Аудитория | Жюри и приёмные комиссии, посетители выставок, школьники/педагоги, партнёры |
 | Языки | RU `/`, EN `/en/` |
 | Репозиторий | `D:\Matvei_Dylko\Coding\mtz_web` (GitHub `matveidylko/mtz_web`) |
-| Деплой | Cloudflare Pages, output = `dist/`; живой домен `https://mtz-vr.pages.dev` (уточнить у пользователя) |
-| Текущее состояние | Один `index.html` 130 КБ (CSS+JS+контент), 5 FBX общим весом ~24 МБ, документация без сборки |
+| Деплой | GitHub Pages через GitHub Actions (`.github/workflows/deploy.yml`), публикуется `dist/`; живой адрес `https://matveidylko.github.io/mtz_web/` |
+| Текущее состояние | Собранный сайт в `dist/` (2 страницы, ~5,5 МБ), 5 GLB-заглушек, 36 слайдов презентации, RU/EN |
 
 ### Команда
 
@@ -59,7 +59,7 @@
 
 ## 3. Принятые решения (не менять без пользователя)
 
-1. **Архитектура:** `src/` (шаблоны, контент, css/js) → `tools/build.py` → `dist/`. В git коммитится `dist/`; Cloudflare Pages output = `dist`, build command пустой.
+1. **Архитектура:** `src/` (шаблоны, контент, css/js) → `tools/build.py` → `dist/`. `dist/` собирается в CI и не коммитится; Cloudflare Pages может использовать тот же build command.
 2. **Без Node:** сборка на Python, ES-модули без бандлера, CSS склеивается скриптом.
 3. **3D только GLB:** процедурные модели и FBX полностью удаляются. 5 файлов: `tractor.glb`, `plow.glb`, `blade.glb`, `trailer.glb`, `mower.glb`.
 4. **Масштаб/положение агрегатов:** авто-fit по bounding box + конфиг `SLOTS` (target size, anchor, rotation). Доводка — по скриншотам в браузере.
@@ -102,7 +102,7 @@ mtz_web/
 └─ README.md
 ```
 
-Маршруты: `/` (RU), `/en/` (EN), `/404.html`. Абсолютные пути `/assets/...` — работают и локально, и на Pages.
+Маршруты: `/` (RU), `/en/` (EN), `/404.html`. Пути относительные к корню сайта (`root` = `` для RU и `../` для EN), поэтому сборка работает и в корне домена, и в подкаталоге `/mtz_web/` на GitHub Pages.
 
 ---
 
@@ -285,7 +285,7 @@ $zip.Dispose()
 - [x] `python -m http.server 8000 -d dist` + проверка в браузере.
 
 Примечания по P0:
-- Корневой `index.html` **оставлен** как текущая опубликованная версия. Удалить/переключить Pages на `dist` на этапе деплоя (P5/B8).
+- Корневой `index.html` удалён после переключения Pages на `dist`; копия сохранена в `src/legacy/`.
 - Шаблонизатор — свой, в `tools/build.py` (~120 строк): `{{ var }}`, `{% for %}`, `{% if %}`, `{% include %}`. Без зависимостей.
 - CSS вынесен из старого `<style>` без изменений в `src/css/site.css`; правки — только в `src/css/extra.css`.
 - Секции: hero, marquee, project, equipment, locations, technology, testing (новая), video (выключена), team, faq, future; footer вынесен из `<section id="future">`.
@@ -401,7 +401,7 @@ python -m pip install --user pillow
 | Скриншоты | пользователь (B4) | использовать docx `word/media` (только свои) |
 | APK | пользователь (B5) | блок «Скачать» с PDF, APK позже |
 | Worker URL | пользователь (B8) | локальная база, `PROXY_URL=''` |
-| Финальный URL | пользователь (B7) | QR/OG на `https://mtz-vr.pages.dev` |
+| Финальный URL | решено | QR строится от текущего URL; canonical/OG — `https://matveidylko.github.io/mtz_web/` |
 
 ---
 
@@ -472,3 +472,4 @@ python -m pip install --user pillow
 | 01.12.2026 | 2.0 | Улучшения 2.0: локальные шрифты (6 woff2, 109 КБ, 0 запросов к Google), Cloudflare Analytics по токену, service worker (15 файлов в precache), BreadcrumbList + VideoObject по флагу, EN-404, SSE-стриминг чата (Worker + клиент, проверен mock), скриншот-штамп «МТЗ 82.1 · VR», секция «Спасибо / Контакты» с QR (qrcode-generator, MIT) и списком авторов. Обновлены `docs/MAINTENANCE.md`, `docs/ai-setup.md`, `TODO_USER.md`. | Финальный QA |
 | 01.12.2026 | QA | Финальная проверка: контакты 390/1280 без переполнения, QR рисуется, штамп скриншота (плашка + домен) подтверждён по пикселям, SW active + 15 файлов в кэше, офлайн-база чата отвечает, EN-404, VideoObject и analytics проверены временным включением (4 видео), ссылки в dist без битых (11 секций), Lighthouse RU+EN 100/100/100. | Отчёт пользователю; дальше — данные из `TODO_USER.md` |
 | 01.12.2026 | QA | Сверка с актуальной ПЗ и презентацией: 36 слайдов вместо 20, добавлен пропущенный дефект «рельеф пашни» (RU/EN, 13 строк как в таблице 6.1), в ТО добавлено топливо, в ДВС — 6 передач + N/R, убрано неточное «в разрезе». Проверены 12 локаций, 4 агрегата, 5 моделей, 72 FPS, 28°, 130 л, имена авторов/руководителей. Браузер RU/EN: консоль чистая, 13 строк испытаний, 11 секций, Lighthouse 100/100/100. В буклете найдены расхождения (Quest 3, 8 передач) и открытые телефон/e-mail — вынесено в TODO_USER B6. | Остались только пользовательские данные: GLB, видео, APK, контакты, финальный URL |
+| 03.12.2026 | Deploy | GitHub Pages: причина падения — Jekyll обрабатывал `TODO_AGENT.md` с Liquid-тегами. Добавлены `.nojekyll`, `.gitignore` и workflow `.github/workflows/deploy.yml` (Python 3.12 → `tools/build.py` → `dist/` → Pages artifact). Pages переключён с «Deploy from a branch» на GitHub Actions. Сборка сделана независимой от базового пути: `root` (`""` / `../`) для CSS/JS/моделей/галереи/PDF, manifest и 404 — от `meta.base`; canonical/OG/sitemap → `https://matveidylko.github.io/mtz_web/`. Найден и исправлен баг EN-галереи (пути без `../` → 404). Живая проверка RU/EN: консоль чистая, 28/28 ссылок 200, 13 строк испытаний, 11 секций, модели и SW грузятся, 404 и PDF работают, Lighthouse 100/100/100. | Дальше — данные пользователя: реальные GLB, видео, APK, контакты, фото |

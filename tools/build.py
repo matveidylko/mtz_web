@@ -292,8 +292,9 @@ def apply_root(data: dict, root: str) -> dict:
         block = json.loads(json.dumps(block, ensure_ascii=False))
         for item in block["items"]:
             for field in fields:
-                if item.get(field, "").startswith("/"):
-                    item[field] = root + item[field].lstrip("/")
+                value = item.get(field, "")
+                if value and not value.startswith(("http://", "https://", "//")):
+                    item[field] = root + value.lstrip("/")
         data[section] = block
     return data
 
