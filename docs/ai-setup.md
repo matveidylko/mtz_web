@@ -31,7 +31,7 @@ Worker → Settings → Variables and Secrets:
 | Переменная | Значение | Обязательно |
 |---|---|---|
 | `OPENROUTER_API_KEY` | ключ из шага 1 (лучше как Secret) | да |
-| `ALLOWED_ORIGIN` | адрес сайта, например `https://mtz-vr.pages.dev` | да |
+| `ALLOWED_ORIGIN` | адрес сайта, например `https://matveidylko.github.io` | да |
 | `OPENROUTER_MODEL` | модель, по умолчанию `openrouter/free` | нет |
 | `RATE_LIMIT` | запросов/мин с одного IP, по умолчанию `20` | нет |
 

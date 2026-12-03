@@ -92,11 +92,14 @@ Application → Service Workers / Cache Storage.
 
 ## Публикация
 
-1. `python tools/build.py`
-2. Деплой папки `dist/` (Cloudflare Pages).
-3. После смены домена: заменить `https://mtz-vr.pages.dev` в `meta` обоих JSON
-   (canonical, base, og_image) и пересобрать — обновятся sitemap/robots/OG,
-   QR-код подхватит новый адрес автоматически.
+1. `python tools/build.py` — проверить сборку локально.
+2. Закоммитить изменения в `src/`, `assets/`, `models/` и запушить в `main`.
+   GitHub Actions (`.github/workflows/deploy.yml`) сам соберёт `dist/` и
+   опубликует его на GitHub Pages: <https://matveidylko.github.io/mtz_web/>.
+3. `dist/` в git не коммитится — это артефакт сборки.
+4. После смены домена: заменить `https://matveidylko.github.io/mtz_web` в `meta`
+   обоих JSON (canonical, base, og_image) и пересобрать — обновятся
+   sitemap/robots/OG, QR-код подхватит новый адрес автоматически.
 
 ## Чек-лист перед выкладкой
 

@@ -6,7 +6,7 @@
  *
  * Обязательные переменные (Settings → Variables):
  *   OPENROUTER_API_KEY  — ключ с openrouter.ai (лучше через Secrets).
- *   ALLOWED_ORIGIN      — адрес сайта, например https://mtz-vr.pages.dev
+ *   ALLOWED_ORIGIN      — адрес сайта, например https://matveidylko.github.io
  * Необязательные:
  *   OPENROUTER_MODEL    — модель (по умолчанию openrouter/free).
  *   RATE_LIMIT          — запросов в минуту с одного IP (по умолчанию 20).

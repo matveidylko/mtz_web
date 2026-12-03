@@ -19,7 +19,7 @@ localStorage или cookies. После перезагрузки страниц�
 1. Создайте бесплатный Worker в Cloudflare Dashboard.
 2. Загрузите в него файл openrouter-worker.js.
 3. В настройках Worker добавьте переменную ALLOWED_ORIGIN со значением
-   точного адреса сайта, например https://mtz-vr.pages.dev
+   точного адреса сайта, например https://matveidylko.github.io
    (без завершающего слеша).
 4. В разделе Secrets добавьте OPENROUTER_API_KEY и вставьте туда ключ
    OpenRouter. Это секрет сервера, не сайта.
