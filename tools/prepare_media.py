@@ -21,17 +21,22 @@ IMG = ROOT / "assets" / "img"
 GALLERY = IMG / "gallery"
 STATIC = ROOT / "src" / "static"
 SRC_PHOTOS = ROOT / "assets-src" / "photos"
+SRC_SCREENS = ROOT / "assets-src" / "screenshots"
 
-# id, source file, caption (RU)
+# id, source file in assets-src/screenshots, caption (RU)
 GALLERY_ITEMS = [
-    ("01-winter-tractor", "photo_2026-02-20_12-13-14.jpg", "Трактор МТЗ 82.1 с отвалом"),
-    ("02-snow-street", "photo_2026-02-20_12-12-55.jpg", "Уборка снега на городской улице"),
-    ("03-cabin", "photo_2026-02-20_12-13-47.jpg", "Рабочее место оператора"),
-    ("04-autodrome", "photo_2026-02-20_12-13-55.jpg", "Трактородром"),
-    ("05-field", "photo_2026-02-20_12-14-55.jpg", "Работа в поле с плугом"),
-    ("06-assembly", "photo_2026-02-20_12-15-37.jpg", "Сборочный цех"),
-    ("07-history", "photo_2026-02-20_12-15-45.jpg", "История завода и награды"),
-    ("08-specs", "photo_2026-02-20_12-15-41.jpg", "Технические характеристики"),
+    ("01-hall-overview", "Снимок экрана 2026-12-05 190901.png", "Выставочный зал: линейка техники"),
+    ("02-tractor-hall", "Снимок экрана 2026-12-05 191101.png", "Трактор МТЗ 82.1 в зале"),
+    ("03-tractor-front", "Снимок экрана 2026-12-05 193654.png", "Трактор, вид спереди"),
+    ("04-plow-stand", "Снимок экрана 2026-12-05 192220.png", "Трактор с плугом у стенда"),
+    ("05-plowing", "Снимок экрана 2026-12-06 181024.png", "Вспашка поля"),
+    ("06-trailer", "Снимок экрана 2026-12-06 181913.png", "Трактор с прицепом"),
+    ("07-mower", "Снимок экрана 2026-12-06 182637.png", "Косилка в работе"),
+    ("08-cockpit", "Снимок экрана 2026-12-05 192834.png", "Рабочее место оператора"),
+    ("09-dashboard", "Снимок экрана 2026-12-05 193137.png", "Приборная панель"),
+    ("10-tools", "Снимок экрана 2026-12-05 193712.png", "Инструменты"),
+    ("11-history-stand", "Снимок экрана 2026-12-05 190655.png", "Стенд «История создания»"),
+    ("12-tractor-courtyard", "Снимок экрана 2026-12-06 181636.png", "Трактор во дворе мастерской"),
 ]
 
 OG_HERO = "photo_2026-02-20_12-13-14.jpg"
@@ -60,10 +65,8 @@ def spaced(draw: ImageDraw.ImageDraw, xy, text: str, fnt, fill, spacing: int) ->
 
 def build_gallery() -> None:
     GALLERY.mkdir(parents=True, exist_ok=True)
-    SRC_PHOTOS.mkdir(parents=True, exist_ok=True)
     for slug, filename, _caption in GALLERY_ITEMS:
-        source = PHOTOS / filename
-        shutil.copy2(source, SRC_PHOTOS / filename)
+        source = SRC_SCREENS / filename
         with Image.open(source) as im:
             im = im.convert("RGB")
             full = im.copy()

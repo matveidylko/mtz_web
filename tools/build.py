@@ -15,6 +15,7 @@ import json
 import re
 import shutil
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -353,6 +354,34 @@ def copy_files() -> None:
     print("  assets copied")
 
 
+SCREENSHOTS = ROOT / "assets-src" / "screenshots"
+SHOT_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def build_screenshots_zip() -> None:
+    """Pack all source screenshots into a downloadable archive.
+
+    The originals live in assets-src/screenshots/ (not published as separate
+    files); the site exposes them as a single ZIP in the Materials section.
+    """
+    if not SCREENSHOTS.exists():
+        return
+    files = sorted(
+        path
+        for path in SCREENSHOTS.rglob("*")
+        if path.is_file() and path.suffix.lower() in SHOT_SUFFIXES
+    )
+    if not files:
+        return
+    target = DIST / "assets" / "docs" / "screenshots.zip"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        for path in files:
+            archive.write(path, arcname="screenshots/" + path.name)
+    size = target.stat().st_size / 1024 / 1024
+    print(f"  file  assets/docs/screenshots.zip ({len(files)} files, {size:.1f} MB)")
+
+
 def build_manifest(base: str) -> None:
     """Записывает манифест PWA с абсолютными URL (важно для подкаталога на GitHub Pages)."""
     source = DIST / "static" / "manifest.webmanifest"
@@ -406,7 +435,12 @@ def build_404(ru: dict, en: dict | None) -> None:
 
 
 def build_sw() -> None:
-    """Собирает dist/sw.js с версией по хешу стилей и скриптов."""
+    """Собирает dist/sw.js с версией по хешу стилей, скриптов и медиа.
+
+    Медиа (модели, PDF, галерея) тоже входят в хеш: service worker отдаёт их
+    из кэша, поэтому при замене файла версия обязана измениться — иначе
+    вернувшийся посетитель увидит старую модель или старый PDF.
+    """
     hasher = hashlib.sha256()
     for name in ("fonts.css", "site.css", "extra.css"):
         path = DIST / "assets" / "css" / name
@@ -414,6 +448,11 @@ def build_sw() -> None:
             hasher.update(path.read_bytes())
     for path in sorted((DIST / "assets" / "js").glob("*.js")):
         hasher.update(path.read_bytes())
+    for pattern in ("models/*.glb", "assets/docs/*", "assets/img/gallery/*"):
+        for path in sorted(DIST.glob(pattern)):
+            if path.is_file():
+                hasher.update(path.name.encode("utf-8"))
+                hasher.update(path.read_bytes())
     version = hasher.hexdigest()[:10]
     source = (SRC / "sw.js").read_text(encoding="utf-8").replace("__SW_VERSION__", version)
     (DIST / "sw.js").write_text(source, encoding="utf-8")
@@ -494,6 +533,7 @@ def main() -> int:
         built.append("en")
 
     copy_files()
+    build_screenshots_zip()
     build_manifest(ru["meta"]["base"].rstrip("/"))
     build_sw()
     build_404(ru, en)

@@ -15,6 +15,7 @@
 
 /* Контакты в карточке участника */
 .person-link{display:inline-block;margin-top:6px;color:var(--amber);font:600 10px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid currentColor}
+.person-link + .person-link{margin-left:10px}
 .person-link:hover{color:#E2B45E}
 
 /* Рендеры агрегатов (появятся вместо SVG-иконок) */
@@ -142,6 +143,7 @@ body.lightbox-open{overflow:hidden}
 .contacts-person-name{font-weight:600;color:var(--ink);font-size:13px}
 .contacts-person-role{font:11px var(--font-mono);color:var(--steel)}
 .contacts-list a{font:600 10px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--red);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+.contacts-list a[href^="mailto:"],.contacts-list a[href^="tel:"]{text-transform:none;letter-spacing:0}
 .contacts-list a:hover{color:var(--ink)}
 .contacts-qr{padding:24px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .qr-box{width:172px;height:172px;padding:10px;background:#fff;border:1px solid #D8D3C6;display:grid;place-items:center}

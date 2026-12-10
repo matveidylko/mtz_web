@@ -160,7 +160,7 @@
       <div class="container">
         <div class="section-head reveal"><div><span class="section-index">{{ sections.team }}</span><h2>{{ team.title }}</h2></div><p class="section-lead">{{ team.lead }}</p></div>
         <div class="team-columns"><div class="team-group reveal"><h3>{{ team.authors_title }}</h3><div class="team-list">
-          {% for person in team.authors %}<article class="person-card"><span class="person-initials">{{ person.initials }}</span><div><strong>{{ person.name }}</strong><span>{{ person.role }}</span>{% if person.telegram %}<a class="person-link" href="{{ person.telegram }}" target="_blank" rel="noopener">Telegram ↗</a>{% endif %}</div></article>
+          {% for person in team.authors %}<article class="person-card"><span class="person-initials">{{ person.initials }}</span><div><strong>{{ person.name }}</strong><span>{{ person.role }}</span>{% if person.telegram %}<a class="person-link" href="https://t.me/{{ person.telegram }}" target="_blank" rel="noopener">Telegram ↗</a>{% endif %}{% if person.email %}<a class="person-link" href="mailto:{{ person.email }}">E-mail ↗</a>{% endif %}</div></article>
           {% endfor %}
         </div></div><div class="team-group reveal"><h3>{{ team.mentors_title }}</h3><div class="team-list">
           {% for person in team.mentors %}<article class="person-card"><span class="person-initials">{{ person.initials }}</span><div><strong>{{ person.name }}</strong><span>{{ person.role }}</span></div></article>
@@ -212,7 +212,7 @@
       <div class="container">
         <div class="section-head reveal"><div><span class="section-index">{{ docs.index }}</span><h2>{{ docs.title }}</h2></div><p class="section-lead">{{ docs.lead }}</p></div>
         <div class="docs-grid">
-          {% for item in docs.items %}<a class="doc-card corner-card reveal" href="{{ item.href }}" download><span class="doc-kind">PDF</span><div class="doc-body"><h3>{{ item.title }}</h3><p>{{ item.desc }}</p></div><span class="doc-meta">{{ item.meta }} <span aria-hidden="true">↓</span></span></a>
+          {% for item in docs.items %}<a class="doc-card corner-card reveal" href="{{ item.href }}" download><span class="doc-kind">{{ item.kind }}</span><div class="doc-body"><h3>{{ item.title }}</h3><p>{{ item.desc }}</p></div><span class="doc-meta">{{ item.meta }} <span aria-hidden="true">↓</span></span></a>
           {% endfor %}
         </div>
       </div>
@@ -228,7 +228,7 @@
             <div class="contacts-people">
               <span class="contacts-label">{{ team.authors_title }}</span>
               <ul class="contacts-list">
-                {% for person in team.authors %}<li><span class="contacts-person-name">{{ person.name }}</span><span class="contacts-person-role">{{ person.role }}</span>{% if person.telegram %}<a href="https://t.me/{{ person.telegram }}" rel="noopener" target="_blank">Telegram</a>{% endif %}{% if person.email %}<a href="mailto:{{ person.email }}">{{ person.email }}</a>{% endif %}</li>
+                {% for person in team.authors %}<li><span class="contacts-person-name">{{ person.name }}</span><span class="contacts-person-role">{{ person.role }}</span>{% if person.telegram %}<a href="https://t.me/{{ person.telegram }}" rel="noopener" target="_blank">Telegram</a>{% endif %}{% if person.email %}<a href="mailto:{{ person.email }}">{{ person.email }}</a>{% endif %}{% if person.phone_link %}<a href="tel:{{ person.phone_link }}">{{ person.phone }}</a>{% endif %}</li>
                 {% endfor %}
               </ul>
             </div>

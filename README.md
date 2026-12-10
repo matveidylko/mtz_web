@@ -47,10 +47,11 @@ src/
   css/         site.css (базовый), extra.css (добавки), fonts.css (генерируется)
   js/          app.js, viewer.js (three.js), chat.js, config.js, qr-lib.js
   sw.js        service worker (собирается в dist/sw.js)
-assets/        img/gallery, img/og-*.jpg, docs/*.pdf, fonts/*.woff2
+assets/        img/gallery, img/og-*.jpg, docs/*.pdf, docs/screenshots.zip, fonts/*.woff2
+assets-src/    источники: screenshots/ (98 PNG → витрина + архив), docx/, photos/, models-upload/ (не публикуется)
 models/        5 GLB (сейчас заглушки, помечены бейджем «ДЕМО-МОДЕЛЬ»)
 dist/          готовый сайт (deploy-артефакт, в git не коммитится)
-tools/         build.py, prepare_media.py, make_placeholder_models.py, fetch_fonts.py
+tools/         build.py, prepare_media.py, make_placeholder_models.py, fetch_fonts.py, inspect_glb.py, fix_glb_outliers.py
 docs/          ai-setup.md, MAINTENANCE.md
 .github/       workflows/deploy.yml — сборка и публикация на GitHub Pages
 ```

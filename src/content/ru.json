@@ -461,8 +461,10 @@
         "name": "Дылько Матвей Алексеевич",
         "role": "Учащийся · автор проекта",
         "initials": "МД",
-        "telegram": "",
-        "email": ""
+        "telegram": "dlkmatvei",
+        "email": "dylkomatvei@yandex.by",
+        "phone": "+375 29 546-99-47",
+        "phone_link": "+375295469947"
       },
       {
         "name": "Петлицкий Кирилл Вадимович",
@@ -587,7 +589,7 @@
   "contacts": {
     "enabled": true,
     "title": "Спасибо за интерес",
-    "lead": "Откройте сайт на телефоне — наведите камеру на QR-код или сохраните адрес.",
+    "lead": "Напишите авторам напрямую или откройте сайт на телефоне — наведите камеру на QR-код.",
     "thanks": "Спасибо учащимся, руководителям и Национальному детскому технопарку за поддержку проекта.",
     "qr_label": "QR-код сайта",
     "qr_note": "Ведёт на текущий адрес сайта",
@@ -596,7 +598,7 @@
   },
   "gallery": {
     "title": "Как это выглядит",
-    "subtitle": "8 кадров из VR-приложения",
+    "subtitle": "12 кадров из VR-приложения",
     "hint": "Нажмите на кадр, чтобы открыть. Стрелки листают, Esc закрывает.",
     "open_label": "Открыть кадр",
     "close_label": "Закрыть",
@@ -604,87 +606,128 @@
     "next_label": "Следующий кадр",
     "items": [
       {
-        "src": "assets/img/gallery/01-winter-tractor.webp",
-        "thumb": "assets/img/gallery/01-winter-tractor-720.webp",
+        "src": "assets/img/gallery/01-hall-overview.webp",
+        "thumb": "assets/img/gallery/01-hall-overview-720.webp",
         "width": 1600,
-        "height": 874,
-        "caption": "Трактор МТЗ 82.1 с отвалом",
-        "alt": "Красный трактор МТЗ 82.1 с навесным отвалом на заснеженной площадке"
+        "height": 747,
+        "caption": "Выставочный зал: линейка техники",
+        "alt": "Общий вид выставочного зала VR-приложения с рядами тракторов и навесного оборудования"
       },
       {
-        "src": "assets/img/gallery/02-snow-street.webp",
-        "thumb": "assets/img/gallery/02-snow-street-720.webp",
-        "width": 1600,
-        "height": 925,
-        "caption": "Уборка снега на городской улице",
-        "alt": "Трактор расчищает заснеженную городскую улицу отвалом"
+        "src": "assets/img/gallery/02-tractor-hall.webp",
+        "thumb": "assets/img/gallery/02-tractor-hall-720.webp",
+        "width": 1466,
+        "height": 825,
+        "caption": "Трактор МТЗ 82.1 в зале",
+        "alt": "Красный трактор МТЗ 82.1 стоит в выставочном зале среди техники"
       },
       {
-        "src": "assets/img/gallery/03-cabin.webp",
-        "thumb": "assets/img/gallery/03-cabin-720.webp",
+        "src": "assets/img/gallery/03-tractor-front.webp",
+        "thumb": "assets/img/gallery/03-tractor-front-720.webp",
+        "width": 1001,
+        "height": 834,
+        "caption": "Трактор, вид спереди",
+        "alt": "Трактор МТЗ 82.1 анфас: фары, решётка радиатора и передние колёса"
+      },
+      {
+        "src": "assets/img/gallery/04-plow-stand.webp",
+        "thumb": "assets/img/gallery/04-plow-stand-720.webp",
+        "width": 1561,
+        "height": 882,
+        "caption": "Трактор с плугом у стенда",
+        "alt": "Трактор с навесным плугом у информационного стенда в VR-зале"
+      },
+      {
+        "src": "assets/img/gallery/05-plowing.webp",
+        "thumb": "assets/img/gallery/05-plowing-720.webp",
+        "width": 1592,
+        "height": 730,
+        "caption": "Вспашка поля",
+        "alt": "Трактор с плугом прокладывает борозду на поле"
+      },
+      {
+        "src": "assets/img/gallery/06-trailer.webp",
+        "thumb": "assets/img/gallery/06-trailer-720.webp",
         "width": 1600,
-        "height": 910,
+        "height": 745,
+        "caption": "Трактор с прицепом",
+        "alt": "Трактор МТЗ 82.1 буксирует зелёный прицеп по лесной дороге"
+      },
+      {
+        "src": "assets/img/gallery/07-mower.webp",
+        "thumb": "assets/img/gallery/07-mower-720.webp",
+        "width": 1523,
+        "height": 762,
+        "caption": "Косилка в работе",
+        "alt": "Трактор с роторной косилкой движется по обочине дороги"
+      },
+      {
+        "src": "assets/img/gallery/08-cockpit.webp",
+        "thumb": "assets/img/gallery/08-cockpit-720.webp",
+        "width": 1530,
+        "height": 863,
         "caption": "Рабочее место оператора",
-        "alt": "Вид из кабины: руль, приборная панель и руки оператора в VR"
+        "alt": "Вид из кабины: руль, приборная панель и рычаги управления"
       },
       {
-        "src": "assets/img/gallery/04-autodrome.webp",
-        "thumb": "assets/img/gallery/04-autodrome-720.webp",
-        "width": 1600,
-        "height": 790,
-        "caption": "Трактородром",
-        "alt": "Трактородром с конусами и разметкой в VR-локации"
+        "src": "assets/img/gallery/09-dashboard.webp",
+        "thumb": "assets/img/gallery/09-dashboard-720.webp",
+        "width": 1419,
+        "height": 712,
+        "caption": "Приборная панель",
+        "alt": "Крупный план приборной панели трактора со спидометром и тахометром"
       },
       {
-        "src": "assets/img/gallery/05-field.webp",
-        "thumb": "assets/img/gallery/05-field-720.webp",
-        "width": 1541,
-        "height": 980,
-        "caption": "Работа в поле с плугом",
-        "alt": "Синий трактор МТЗ 82.1 пашет поле с плугом"
+        "src": "assets/img/gallery/10-tools.webp",
+        "thumb": "assets/img/gallery/10-tools-720.webp",
+        "width": 1055,
+        "height": 778,
+        "caption": "Инструменты",
+        "alt": "Ключи, отвёртка и другие инструменты на столе в ангаре"
       },
       {
-        "src": "assets/img/gallery/06-assembly.webp",
-        "thumb": "assets/img/gallery/06-assembly-720.webp",
-        "width": 1426,
-        "height": 1020,
-        "caption": "Сборочный цех",
-        "alt": "Сборочный цех с рядами тракторов в виртуальной сцене"
+        "src": "assets/img/gallery/11-history-stand.webp",
+        "thumb": "assets/img/gallery/11-history-stand-720.webp",
+        "width": 1564,
+        "height": 869,
+        "caption": "Стенд «История создания»",
+        "alt": "Информационный стенд с историей создания трактора МТЗ 82.1"
       },
       {
-        "src": "assets/img/gallery/07-history.webp",
-        "thumb": "assets/img/gallery/07-history-720.webp",
-        "width": 1600,
-        "height": 698,
-        "caption": "История завода и награды",
-        "alt": "Стенд истории завода с наградой МТЗ в VR-музее"
-      },
-      {
-        "src": "assets/img/gallery/08-specs.webp",
-        "thumb": "assets/img/gallery/08-specs-720.webp",
-        "width": 1600,
-        "height": 792,
-        "caption": "Технические характеристики",
-        "alt": "Панель технических характеристик трактора в VR-сцене"
+        "src": "assets/img/gallery/12-tractor-courtyard.webp",
+        "thumb": "assets/img/gallery/12-tractor-courtyard-720.webp",
+        "width": 1249,
+        "height": 814,
+        "caption": "Трактор во дворе мастерской",
+        "alt": "Трактор МТЗ 82.1 крупным планом: кабина, фары и передние колёса, позади дом и лес"
       }
     ]
   },
   "docs": {
     "index": "09 / МАТЕРИАЛЫ",
     "title": "Скачать материалы",
-    "lead": "Презентация проекта и печатный буклет в PDF — для жюри, партнёров и выставок.",
+    "lead": "Презентация проекта, печатный буклет и архив скриншотов — для жюри, партнёров и выставок.",
     "items": [
       {
         "href": "assets/docs/presentation.pdf",
         "title": "Презентация проекта",
         "meta": "PDF · 3,0 МБ",
-        "desc": "Цели, локации, технологии и результаты испытаний на 36 слайдах."
+        "desc": "Цели, локации, технологии и результаты испытаний на 36 слайдах.",
+        "kind": "PDF"
       },
       {
         "href": "assets/docs/booklet.pdf",
         "title": "Буклет",
         "meta": "PDF · 0,4 МБ",
-        "desc": "Короткая версия для печати: суть проекта, оборудование, команда."
+        "desc": "Короткая версия для печати: суть проекта, оборудование, команда.",
+        "kind": "PDF"
+      },
+      {
+        "href": "assets/docs/screenshots.zip",
+        "title": "Архив скриншотов",
+        "meta": "ZIP · PNG, 88 МБ",
+        "desc": "Все 98 кадров VR-приложения в исходном разрешении — для прессы, жюри и печати.",
+        "kind": "ZIP"
       }
     ]
   },
