@@ -232,6 +232,7 @@
                 {% endfor %}
               </ul>
             </div>
+            {% if contacts.apk_text %}<div class="contacts-apk"><span class="contacts-label">{{ contacts.apk_label }}</span><p>{{ contacts.apk_text }} <a href="{{ contacts.apk_href }}" rel="noopener" target="_blank">{{ contacts.apk_link }} ↗</a></p></div>{% endif %}
           </article>
           <article class="contacts-qr corner-card reveal">
             <div class="qr-box" id="qrBox" role="img" aria-label="{{ contacts.qr_label }}"></div>

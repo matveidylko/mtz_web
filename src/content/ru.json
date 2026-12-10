@@ -594,7 +594,11 @@
     "qr_label": "QR-код сайта",
     "qr_note": "Ведёт на текущий адрес сайта",
     "authors_label": "Связаться с авторами",
-    "nav_label": "Контакты"
+    "nav_label": "Контакты",
+    "apk_label": "Приложение",
+    "apk_text": "APK для Oculus Quest 2 не выкладываем в открытый доступ — напишите в Telegram, и мы пришлём файл и инструкцию по установке.",
+    "apk_link": "Написать в Telegram",
+    "apk_href": "https://t.me/dlkmatvei"
   },
   "gallery": {
     "title": "Как это выглядит",

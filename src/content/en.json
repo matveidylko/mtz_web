@@ -607,7 +607,11 @@
     "qr_label": "Site QR code",
     "qr_note": "Links to the current site address",
     "authors_label": "Contact the authors",
-    "nav_label": "Contacts"
+    "nav_label": "Contacts",
+    "apk_label": "Application",
+    "apk_text": "The Oculus Quest 2 build isn't published publicly — message us on Telegram and we'll send the file and installation guide.",
+    "apk_link": "Message on Telegram",
+    "apk_href": "https://t.me/dlkmatvei"
   },
   "gallery": {
     "title": "What it looks like",
