@@ -338,6 +338,14 @@ def copy_files() -> None:
         if path.is_file():
             shutil.copy2(path, static_dir / path.name)
 
+    src_assets = SRC / "assets"
+    if src_assets.exists():
+        for path in src_assets.rglob("*"):
+            if path.is_file():
+                target = DIST / "assets" / path.relative_to(src_assets)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, target)
+
     assets = ROOT / "assets"
     if assets.exists():
         for path in assets.rglob("*"):
@@ -442,6 +450,9 @@ def build_sw() -> None:
     вернувшийся посетитель увидит старую модель или старый PDF.
     """
     hasher = hashlib.sha256()
+    for path in (DIST / "index.html", DIST / "en" / "index.html", DIST / "404.html", DIST / "en" / "404.html"):
+        if path.exists():
+            hasher.update(path.read_bytes())
     for name in ("fonts.css", "site.css", "extra.css"):
         path = DIST / "assets" / "css" / name
         if path.exists():
@@ -468,13 +479,13 @@ def build_headers(data: dict) -> None:
   X-Frame-Options: SAMEORIGIN
 
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /models/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 
 /static/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /index.html
   Cache-Control: public, max-age=0, must-revalidate

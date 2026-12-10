@@ -81,15 +81,21 @@ self.addEventListener("fetch", (event) => {
   }
 
   /* Статика: кэш сначала, сеть — при промахе; модели и картинки кэшируются
-     по мере просмотра. */
+     только после успешного ответа. Runtime-кэш ограничивается списком ресурсов. */
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
       return fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && !response.headers.get("Content-Encoding")?.includes("br")) {
             const copy = response.clone();
-            caches.open(RUNTIME).then((cache) => cache.put(request, copy));
+            caches.open(RUNTIME).then(async (cache) => {
+              await cache.put(request, copy);
+              const keys = await cache.keys();
+              if (keys.length > 40) {
+                await Promise.all(keys.slice(0, keys.length - 40).map((key) => cache.delete(key)));
+              }
+            });
           }
           return response;
         })

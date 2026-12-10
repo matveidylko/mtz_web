@@ -754,6 +754,7 @@
     "fallback_alt": "Schematic red tractor",
     "fallback_text": "The 3D model failed to load. A static tractor diagram is shown.",
     "loading": "PREPARING THE 3D SCENE…",
+    "retry": "RETRY LOADING",
     "panel_label": "3D model control panel",
     "attachment": {
       "label": "Attachment",
@@ -866,6 +867,10 @@
     "viewer": {
       "loading_model": "LOADING MODEL",
       "loading_percent": "LOADING {percent}%",
+      "loading_file": "DOWNLOADING FILE",
+      "decoding": "DECODING MODEL",
+      "preparing_scene": "PREPARING SCENE",
+      "ready": "READY",
       "active": "3D MODEL ACTIVE",
       "unavailable": "3D MODEL UNAVAILABLE",
       "attachment_missing": "ATTACHMENT NOT LOADED",

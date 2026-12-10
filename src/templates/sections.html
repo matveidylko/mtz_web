@@ -30,7 +30,10 @@
               </svg>
               <p id="viewerFallbackText">{{ viewer.fallback_text }}</p>
             </div>
-            <div class="viewer-loading" id="viewerLoading">{{ viewer.loading }}</div>
+            <div class="viewer-loading" id="viewerLoading" role="status" aria-live="polite">
+              <span id="viewerLoadingText">{{ viewer.loading }}</span>
+              <button class="viewer-retry" id="viewerRetry" type="button" hidden>{{ i18n.viewer.retry }}</button>
+            </div>
           </div>
           <div class="viewer-controls" aria-label="{{ viewer.panel_label }}">
             <div class="control control-wide"><label for="attachmentSelect">{{ viewer.attachment.label }} <span>01</span></label><select id="attachmentSelect" aria-label="{{ viewer.attachment.aria }}">{% for opt in viewer.attachment.options %}<option value="{{ opt.value }}">{{ opt.label }}</option>{% endfor %}</select></div>

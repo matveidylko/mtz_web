@@ -40,6 +40,8 @@ function init() {
   const fallback = $("#viewerFallback");
   const fallbackText = $("#viewerFallbackText");
   const loading = $("#viewerLoading");
+  const loadingText = $("#viewerLoadingText");
+  const retryButton = $("#viewerRetry");
   const status = $("#viewerStatus");
   const attachmentSelect = $("#attachmentSelect");
   const cameraSelect = $("#cameraSelect");
@@ -63,16 +65,23 @@ function init() {
     status.classList.toggle("is-loading", mode === "loading");
   };
 
+  const setLoadingState = (text, percent = null, canRetry = false) => {
+    if (loading) loading.hidden = false;
+    if (loadingText) loadingText.textContent = percent === null ? text : `${text}${percent !== undefined ? ` ${percent}` : ""}`;
+    if (retryButton) retryButton.hidden = !canRetry;
+  };
+
   const showFallback = (text) => {
     if (fallbackText && text) fallbackText.textContent = text;
     if (fallback) fallback.style.display = "flex";
     if (canvas) canvas.style.display = "none";
-    if (loading) loading.hidden = true;
+    setLoadingState(text || v("model_error", "ОШИБКА ЗАГРУЗКИ МОДЕЛИ"), null, true);
     setStatus(v("unavailable", "3D-МОДЕЛЬ НЕДОСТУПНА"), "error");
     [attachmentSelect, cameraSelect, colorSelect, autoRotate, rotateSpeed].forEach((element) => {
       if (element) element.disabled = true;
     });
   };
+  retryButton?.addEventListener("click", () => window.location.reload());
 
   /* ------------------------------------------------------------- сцена */
 
@@ -84,11 +93,17 @@ function init() {
     return;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    running = false;
+    showFallback(v("webgl", "Графический контекст WebGL прерван. Показана статичная схема трактора."));
+  });
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !isMobile;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
@@ -115,7 +130,7 @@ function init() {
 
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.6);
   keyLight.position.set(6, 9, 5);
-  keyLight.castShadow = true;
+  keyLight.castShadow = !isMobile;
   keyLight.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
   keyLight.shadow.camera.near = 0.5;
   keyLight.shadow.camera.far = 40;
@@ -156,7 +171,9 @@ function init() {
   /* ------------------------------------------------------------- загрузка */
 
   const dracoLoader = new DRACOLoader();
-  dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/");
+  dracoLoader.setDecoderPath(`${window.__MTZ_ROOT__ || "./"}assets/draco/`);
+  dracoLoader.setDecoderConfig({ type: "wasm" });
+  dracoLoader.setWorkerLimit(isMobile ? 1 : 2);
   const loader = new GLTFLoader().setDRACOLoader(dracoLoader);
 
   const cache = new Map();
@@ -166,17 +183,43 @@ function init() {
 
   let ready = false;
   let bodyMaterials = [];
+  let dracoPreloadPromise = null;
+
+  function preloadDraco() {
+    if (dracoPreloadPromise) return dracoPreloadPromise;
+    const start = performance.now();
+    dracoLoader.preload();
+    dracoPreloadPromise = true;
+    window.requestAnimationFrame(() => {
+      console.info(`[MTZ 3D] Draco preload initiated: ${(performance.now() - start).toFixed(1)} ms`);
+    });
+    return dracoPreloadPromise;
+  }
 
   function loadModel(key) {
     if (cache.has(key)) return Promise.resolve(cache.get(key));
     const slot = SLOTS[key];
     return new Promise((resolve, reject) => {
+      const loadStart = performance.now();
+      let downloadEnd = null;
+      const parseStart = loadStart;
+      console.info(`[MTZ 3D] GLB download start: ${loadStart.toFixed(1)} ms`);
+      setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"));
+      setStatus(v("loading_file", "ЗАГРУЗКА ФАЙЛА"), "loading");
+      preloadDraco();
       loader.load(
         `${window.__MTZ_ROOT__ || "./"}models/${slot.file}`,
         (gltf) => {
+          const parseEnd = performance.now();
+          console.info(`[MTZ 3D] GLTF parse/decode: ${(parseEnd - parseStart).toFixed(1)} ms`);
+          setLoadingState(v("preparing_scene", "ПОДГОТОВКА СЦЕНЫ"));
+          setStatus(v("preparing_scene", "ПОДГОТОВКА СЦЕНЫ"), "loading");
+          const prepareStart = performance.now();
           const root = gltf.scene;
           root.rotation.y = slot.rotationY;
+          const bboxStart = performance.now();
           fitSlot(root, slot);
+          console.info(`[MTZ 3D] Bounding Box + scaling: ${(performance.now() - bboxStart).toFixed(1)} ms`);
           root.traverse((child) => {
             if (!child.isMesh) return;
             child.castShadow = true;
@@ -185,18 +228,28 @@ function init() {
             else if (child.material) child.material = child.material.clone();
           });
           cache.set(key, root);
+          console.info(`[MTZ 3D] Material/object preparation: ${(performance.now() - prepareStart).toFixed(1)} ms`);
           resolve(root);
         },
         (event) => {
-          if (!event.lengthComputable) return;
-          const percent = Math.round((event.loaded / event.total) * 100);
-          if (loading) {
-            loading.hidden = false;
-            loading.textContent = v("loading_percent", "ЗАГРУЗКА {percent}%").replace("{percent}", percent);
+          if (!event.lengthComputable) {
+            setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"));
+            return;
           }
-          setStatus(v("loading_percent", "ЗАГРУЗКА {percent}%").replace("{percent}", percent), "loading");
+          const percent = Math.round((event.loaded / event.total) * 100);
+          const safePercent = Math.min(99, Math.max(0, percent));
+          downloadEnd = downloadEnd ?? (safePercent === 99 ? performance.now() : null);
+          if (event.loaded >= event.total) console.info(`[MTZ 3D] GLB download: ${(performance.now() - loadStart).toFixed(1)} ms`);
+          if (safePercent >= 99) setLoadingState(v("decoding", "ДЕКОДИРОВАНИЕ МОДЕЛИ"));
+          else setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"), `${safePercent}%`);
+          setStatus(v("loading_percent", "ЗАГРУЗКА {percent}%").replace("{percent}", safePercent), "loading");
         },
-        reject
+        (error) => {
+          console.error("[MTZ 3D] Model load failed", error);
+          setLoadingState(v("model_error", "ОШИБКА ЗАГРУЗКИ МОДЕЛИ"), null, true);
+          setStatus(v("model_error", "ОШИБКА ЗАГРУЗКИ МОДЕЛИ"), "error");
+          reject(error);
+        }
       );
     });
   }
@@ -342,11 +395,15 @@ function init() {
 
   let onScreen = true;
   let running = false;
+  let renderDirty = true;
 
   function tick() {
     if (!running) return;
-    controls.update();
-    renderer.render(scene, camera);
+    const controlsChanged = controls.update();
+    if (renderDirty || controlsChanged || controls.autoRotate) {
+      renderer.render(scene, camera);
+      renderDirty = false;
+    }
     requestAnimationFrame(tick);
   }
 
@@ -366,6 +423,7 @@ function init() {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    renderDirty = true;
   }
 
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(frame);
@@ -516,6 +574,18 @@ function init() {
       ready = true;
       setStatus(v("active", "3D-МОДЕЛЬ АКТИВНА"));
       frameAll("three");
+      renderer.render(scene, camera);
+      const firstFrameStart = performance.now();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          console.info(`[MTZ 3D] Model added + first frame: ${(performance.now() - firstFrameStart).toFixed(1)} ms`);
+          setLoadingState(v("ready", "ГОТОВО"));
+          setStatus(v("active", "3D-МОДЕЛЬ АКТИВНА"));
+          window.setTimeout(() => {
+            if (loading) loading.hidden = true;
+          }, 350);
+        });
+      });
     } catch (error) {
       showFallback(v("model_error", "Файл tractor.glb не найден или не загрузился. Показана статичная схема трактора."));
     }
