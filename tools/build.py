@@ -450,6 +450,7 @@ def build_sw() -> None:
     вернувшийся посетитель увидит старую модель или старый PDF.
     """
     hasher = hashlib.sha256()
+    hasher.update((SRC / "sw.js").read_bytes())
     for path in (DIST / "index.html", DIST / "en" / "index.html", DIST / "404.html", DIST / "en" / "404.html"):
         if path.exists():
             hasher.update(path.read_bytes())
@@ -459,7 +460,7 @@ def build_sw() -> None:
             hasher.update(path.read_bytes())
     for path in sorted((DIST / "assets" / "js").glob("*.js")):
         hasher.update(path.read_bytes())
-    for pattern in ("models/*.glb", "assets/docs/*", "assets/img/gallery/*"):
+    for pattern in ("models/*.glb", "assets/draco/*", "assets/docs/*", "assets/img/gallery/*"):
         for path in sorted(DIST.glob(pattern)):
             if path.is_file():
                 hasher.update(path.name.encode("utf-8"))

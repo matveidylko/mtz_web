@@ -177,6 +177,7 @@ function init() {
   const loader = new GLTFLoader().setDRACOLoader(dracoLoader);
 
   const cache = new Map();
+  const pendingModels = new Map();
   const tractorGroup = new THREE.Group();
   const attachmentGroup = new THREE.Group();
   scene.add(tractorGroup, attachmentGroup);
@@ -184,6 +185,18 @@ function init() {
   let ready = false;
   let bodyMaterials = [];
   let dracoPreloadPromise = null;
+  let attachmentRequest = 0;
+  let desiredAttachment = "tractor";
+  let activeCameraPreset = "three";
+
+  const decodeGeometry = dracoLoader.decodeGeometry.bind(dracoLoader);
+  dracoLoader.decodeGeometry = (...args) => {
+    const started = performance.now();
+    return decodeGeometry(...args).then((geometry) => {
+      console.info(`[MTZ 3D] Draco geometry decode: ${(performance.now() - started).toFixed(1)} ms`);
+      return geometry;
+    });
+  };
 
   function preloadDraco() {
     if (dracoPreloadPromise) return dracoPreloadPromise;
@@ -196,69 +209,124 @@ function init() {
     return dracoPreloadPromise;
   }
 
-  function loadModel(key) {
+  function loadModel(key, onProgress = () => {}) {
     if (cache.has(key)) return Promise.resolve(cache.get(key));
+    if (pendingModels.has(key)) return pendingModels.get(key);
     const slot = SLOTS[key];
-    return new Promise((resolve, reject) => {
+    const request = (async () => {
       const loadStart = performance.now();
-      let downloadEnd = null;
-      const parseStart = loadStart;
-      console.info(`[MTZ 3D] GLB download start: ${loadStart.toFixed(1)} ms`);
+      const url = `${window.__MTZ_ROOT__ || "./"}models/${slot.file}`;
+      const hadServiceWorkerController = Boolean(navigator.serviceWorker?.controller);
       setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"));
-      setStatus(v("loading_file", "ЗАГРУЗКА ФАЙЛА"), "loading");
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Failed to load ${slot.file}: HTTP ${response.status}`);
+
+      const contentLength = Number(response.headers.get("Content-Length")) || 0;
+      const chunks = [];
+      let loaded = 0;
       preloadDraco();
-      loader.load(
-        `${window.__MTZ_ROOT__ || "./"}models/${slot.file}`,
-        (gltf) => {
-          const parseEnd = performance.now();
-          console.info(`[MTZ 3D] GLTF parse/decode: ${(parseEnd - parseStart).toFixed(1)} ms`);
-          setLoadingState(v("preparing_scene", "ПОДГОТОВКА СЦЕНЫ"));
-          setStatus(v("preparing_scene", "ПОДГОТОВКА СЦЕНЫ"), "loading");
-          const prepareStart = performance.now();
-          const root = gltf.scene;
-          root.rotation.y = slot.rotationY;
-          const bboxStart = performance.now();
-          fitSlot(root, slot);
-          console.info(`[MTZ 3D] Bounding Box + scaling: ${(performance.now() - bboxStart).toFixed(1)} ms`);
-          root.traverse((child) => {
-            if (!child.isMesh) return;
-            child.castShadow = true;
-            child.receiveShadow = true;
-            if (Array.isArray(child.material)) child.material = child.material.map((m) => m.clone());
-            else if (child.material) child.material = child.material.clone();
-          });
-          cache.set(key, root);
-          console.info(`[MTZ 3D] Material/object preparation: ${(performance.now() - prepareStart).toFixed(1)} ms`);
-          resolve(root);
-        },
-        (event) => {
-          if (!event.lengthComputable) {
-            setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"));
-            return;
-          }
-          const percent = Math.round((event.loaded / event.total) * 100);
-          const safePercent = Math.min(99, Math.max(0, percent));
-          downloadEnd = downloadEnd ?? (safePercent === 99 ? performance.now() : null);
-          if (event.loaded >= event.total) console.info(`[MTZ 3D] GLB download: ${(performance.now() - loadStart).toFixed(1)} ms`);
-          if (safePercent >= 99) setLoadingState(v("decoding", "ДЕКОДИРОВАНИЕ МОДЕЛИ"));
-          else setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"), `${safePercent}%`);
-          setStatus(v("loading_percent", "ЗАГРУЗКА {percent}%").replace("{percent}", safePercent), "loading");
-        },
-        (error) => {
-          console.error("[MTZ 3D] Model load failed", error);
-          setLoadingState(v("model_error", "ОШИБКА ЗАГРУЗКИ МОДЕЛИ"), null, true);
-          setStatus(v("model_error", "ОШИБКА ЗАГРУЗКИ МОДЕЛИ"), "error");
-          reject(error);
+      if (response.body) {
+        const reader = response.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          onProgress(loaded, contentLength);
         }
-      );
-    });
+      } else {
+        const buffer = await response.arrayBuffer();
+        chunks.push(new Uint8Array(buffer));
+        loaded = buffer.byteLength;
+        onProgress(loaded, contentLength);
+      }
+
+      const buffer = await new Blob(chunks).arrayBuffer();
+      console.info(`[MTZ 3D] ${slot.file} resource fetch: ${(performance.now() - loadStart).toFixed(1)} ms (${loaded} bytes${contentLength ? ` / ${contentLength}` : ", length unknown"})`);
+      onProgress(loaded, contentLength, true);
+      setLoadingState(v("decoding", "ДЕКОДИРОВАНИЕ МОДЕЛИ"));
+      setStatus(v("decoding", "ДЕКОДИРОВАНИЕ МОДЕЛИ"), "loading");
+
+      const parseStart = performance.now();
+      const basePath = new URL(url, document.baseURI).href.replace(/[^/]*$/, "");
+      const gltf = await new Promise((resolve, reject) => {
+        loader.parse(buffer, basePath, resolve, reject);
+      });
+      console.info(`[MTZ 3D] GLTF parse + dependency resolution (includes Draco): ${(performance.now() - parseStart).toFixed(1)} ms`);
+      if (!hadServiceWorkerController && navigator.serviceWorker) {
+        persistLoadedModel(url, buffer);
+      }
+      setLoadingState(v("preparing_scene", "ПОДГОТОВКА СЦЕНЫ"));
+      setStatus(v("preparing_scene", "ПОДГОТОВКА СЦЕНЫ"), "loading");
+
+      const prepareStart = performance.now();
+      const root = gltf.scene;
+      root.rotation.y = slot.rotationY;
+      const bboxStart = performance.now();
+      fitSlot(root, slot);
+      console.info(`[MTZ 3D] Bounding Box + normalization: ${(performance.now() - bboxStart).toFixed(1)} ms`);
+      root.traverse((child) => {
+        if (!child.isMesh) return;
+        child.castShadow = true;
+        child.receiveShadow = true;
+        if (Array.isArray(child.material)) child.material = child.material.map((material) => material.clone());
+        else if (child.material) child.material = child.material.clone();
+      });
+      cache.set(key, root);
+      console.info(`[MTZ 3D] Scene/material preparation: ${(performance.now() - prepareStart).toFixed(1)} ms`);
+      return root;
+    })()
+      .catch((error) => {
+        console.error(`[MTZ 3D] ${slot.file} load failed`, error);
+        throw error;
+      })
+      .finally(() => pendingModels.delete(key));
+    pendingModels.set(key, request);
+    return request;
+  }
+
+  function persistLoadedModel(url, buffer) {
+    let sent = false;
+    const send = () => {
+      if (sent) return true;
+      const controller = navigator.serviceWorker?.controller;
+      if (!controller) return false;
+      sent = true;
+      try {
+        const copy = buffer.slice(0);
+        controller.postMessage(
+          { type: "CACHE_MODEL", url: new URL(url, document.baseURI).href, buffer: copy },
+          [copy]
+        );
+      } catch (error) {
+        console.warn("[MTZ 3D] Model loaded, but could not be copied to the offline cache.", error);
+      }
+      return true;
+    };
+
+    if (send()) return;
+    navigator.serviceWorker.ready
+      .then(() => {
+        if (send()) return;
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          () => {
+            if (!send()) console.warn("[MTZ 3D] Model loaded, but no service worker controller became available for caching.");
+          },
+          { once: true }
+        );
+      })
+      .catch((error) => console.warn("[MTZ 3D] Could not persist the model for offline use.", error));
   }
 
   function fitSlot(root, slot) {
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root);
     const size = box.getSize(new THREE.Vector3());
-    const scale = slot.target / Math.max(size.x, size.z, 0.0001);
+    if (!Number.isFinite(size.x + size.y + size.z) || Math.max(size.x, size.y, size.z) < 1e-5) {
+      throw new Error(`Model ${slot.file} has invalid or empty geometry bounds`);
+    }
+    const scale = slot.target / Math.max(size.x, size.y, size.z);
     root.scale.multiplyScalar(scale);
     root.updateMatrixWorld(true);
 
@@ -272,6 +340,11 @@ function init() {
     root.position.y += slot.anchor[1];
     root.position.z += slot.anchor[2];
     root.updateMatrixWorld(true);
+    const normalized = new THREE.Box3().setFromObject(root);
+    const normalizedSize = normalized.getSize(new THREE.Vector3());
+    console.info(
+      `[MTZ 3D] ${slot.file} normalized bounds: ${normalizedSize.x.toFixed(2)} × ${normalizedSize.y.toFixed(2)} × ${normalizedSize.z.toFixed(2)}`
+    );
   }
 
   /* ------------------------------------------------------------- управление */
@@ -282,7 +355,7 @@ function init() {
       if (!child.isMesh || !child.material) return;
       const materials = Array.isArray(child.material) ? child.material : [child.material];
       materials.forEach((material) => {
-        if (/mtz[_\s-]?body/i.test(material.name || "")) found.push(material);
+        if (/mtz[_\s-]?body|redmetall/i.test(material.name || "")) found.push(material);
       });
     });
     return found;
@@ -293,6 +366,7 @@ function init() {
     bodyMaterials.forEach((material) => {
       if (material.color) material.color.setHex(color);
     });
+    scheduleRender();
   }
 
   function prepareExplode(root) {
@@ -322,6 +396,7 @@ function init() {
       const direction = node.userData.explodeDirection;
       node.position.copy(base).addScaledVector(direction, amount);
     });
+    scheduleRender();
   }
 
   function frameAll(preset = "three") {
@@ -331,9 +406,13 @@ function init() {
     targets.forEach((group) => box.expandByObject(group));
 
     const sphere = box.getBoundingSphere(new THREE.Sphere());
-    const radius = Math.max(sphere.radius, 0.8);
+    if (!Number.isFinite(sphere.radius) || sphere.radius <= 0) return;
+    const radius = Math.max(sphere.radius, 0.1);
     const center = sphere.center.clone();
-    const distance = (radius / Math.sin((camera.fov * Math.PI) / 360)) * 1.08;
+    const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+    const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * Math.max(camera.aspect, 0.01));
+    const narrowHalfFov = Math.min(verticalHalfFov, horizontalHalfFov);
+    const fitDistance = (radius / Math.sin(narrowHalfFov)) * 1.12;
 
     const directions = {
       three: new THREE.Vector3(0.78, 0.42, 1),
@@ -345,17 +424,23 @@ function init() {
     const direction = (directions[preset] ?? directions.three).clone().normalize();
 
     const target = center.clone();
-    let distanceFinal = distance;
+    let distanceFinal = fitDistance;
     if (preset === "cabin") {
       target.y += radius * 0.35;
-      distanceFinal = distance * 0.55;
+      distanceFinal = Math.max(fitDistance * 0.55, radius * 1.1);
     }
 
     camera.position.copy(target).addScaledVector(direction, distanceFinal);
+    camera.near = Math.max(0.01, Math.min(0.1, radius * 0.01));
+    camera.far = Math.max(120, distanceFinal + radius * 8);
+    camera.updateProjectionMatrix();
     controls.target.copy(target);
-    controls.minDistance = radius * 0.6;
-    controls.maxDistance = radius * 6;
+    controls.minDistance = Math.max(radius * 0.45, camera.near * 2);
+    controls.maxDistance = Math.max(radius * 6, fitDistance * 4);
     controls.update();
+    activeCameraPreset = preset;
+    renderDirty = true;
+    scheduleRender();
   }
 
   function setBackground(name) {
@@ -365,29 +450,49 @@ function init() {
     frame.classList.toggle("is-dark", isDark);
     grid.material.opacity = isDark ? 0.22 : 0.32;
     ground.material.opacity = isDark ? 0.4 : 0.24;
+    scheduleRender();
   }
 
   async function selectAttachment(key) {
+    const requestId = ++attachmentRequest;
+    desiredAttachment = key;
     if (!ready) return;
     attachmentGroup.clear();
+    renderDirty = true;
     if (key === "tractor") {
       if (loading) loading.hidden = true;
       setStatus(v("active", "3D-МОДЕЛЬ АКТИВНА"));
       frameAll(cameraSelect?.value ?? "three");
       return;
     }
+    const progress = (loaded, total, complete = false) => {
+      if (requestId !== attachmentRequest) return;
+      if (complete) {
+        setLoadingState(v("decoding", "ДЕКОДИРОВАНИЕ МОДЕЛИ"));
+        setStatus(v("decoding", "ДЕКОДИРОВАНИЕ МОДЕЛИ"), "loading");
+      } else if (total > 0) {
+        const percent = Math.min(99, Math.max(0, Math.round((loaded / total) * 100)));
+        setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"), `${percent}%`);
+        setStatus(v("loading_percent", "ЗАГРУЗКА {percent}%").replace("{percent}", percent), "loading");
+      } else {
+        setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"));
+        setStatus(v("loading_file", "ЗАГРУЗКА ФАЙЛА"), "loading");
+      }
+    };
     try {
-      const model = await loadModel(key);
+      setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"));
+      setStatus(v("loading_file", "ЗАГРУЗКА ФАЙЛА"), "loading");
+      const model = await loadModel(key, progress);
+      if (requestId !== attachmentRequest) return;
       attachmentGroup.add(model);
+      renderDirty = true;
       if (loading) loading.hidden = true;
       setStatus(v("active", "3D-МОДЕЛЬ АКТИВНА"));
       frameAll(cameraSelect?.value ?? "three");
     } catch (error) {
+      if (requestId !== attachmentRequest) return;
       setStatus(v("attachment_missing", "АГРЕГАТ НЕ ЗАГРУЖЕН"), "error");
-      if (loading) {
-        loading.hidden = false;
-        loading.textContent = v("attachment_nofile", "НЕТ ФАЙЛА АГРЕГАТА");
-      }
+      setLoadingState(v("attachment_nofile", "НЕТ ФАЙЛА АГРЕГАТА"), null, true);
     }
   }
 
@@ -395,35 +500,58 @@ function init() {
 
   let onScreen = true;
   let running = false;
+  let animationFrameId = null;
   let renderDirty = true;
+  let firstModelFramePending = null;
+
+  function scheduleRender() {
+    if (running && animationFrameId === null) {
+      animationFrameId = requestAnimationFrame(tick);
+    }
+  }
 
   function tick() {
+    animationFrameId = null;
     if (!running) return;
     const controlsChanged = controls.update();
     if (renderDirty || controlsChanged || controls.autoRotate) {
       renderer.render(scene, camera);
       renderDirty = false;
+      if (firstModelFramePending !== null) {
+        const elapsed = performance.now() - firstModelFramePending;
+        console.info(`[MTZ 3D] Model added to first render submission: ${elapsed.toFixed(1)} ms`);
+        firstModelFramePending = null;
+        window.requestAnimationFrame(() => console.info("[MTZ 3D] First model frame reached the next animation frame"));
+      }
     }
-    requestAnimationFrame(tick);
+    if (controls.autoRotate || controlsChanged) scheduleRender();
   }
+
+  controls.addEventListener("change", scheduleRender);
 
   function sync() {
     const shouldRun = onScreen && !document.hidden;
-    if (shouldRun && !running) {
+    if (shouldRun) {
       running = true;
-      requestAnimationFrame(tick);
-    } else if (!shouldRun) {
+      scheduleRender();
+    } else {
       running = false;
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
     }
   }
 
   function resize() {
     const width = Math.max(1, frame.clientWidth);
     const height = Math.max(1, frame.clientHeight);
+    const previousAspect = camera.aspect;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderDirty = true;
+    if (ready && Math.abs(camera.aspect / previousAspect - 1) > 0.12) {
+      frameAll(cameraSelect?.value ?? activeCameraPreset);
+    } else scheduleRender();
   }
 
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(frame);
@@ -449,6 +577,7 @@ function init() {
   explodeRange?.addEventListener("input", (event) => applyExplode(event.target.value));
   autoRotate?.addEventListener("change", (event) => {
     controls.autoRotate = event.target.checked;
+    scheduleRender();
   });
   rotateSpeed?.addEventListener("input", (event) => {
     controls.autoRotateSpeed = Number(event.target.value);
@@ -560,8 +689,23 @@ function init() {
 
   (async () => {
     setStatus(v("loading_model", "ЗАГРУЗКА МОДЕЛИ"), "loading");
+    const initialRequest = attachmentRequest;
+    const progress = (loaded, total, complete = false) => {
+      if (initialRequest !== attachmentRequest) return;
+      if (complete) {
+        setLoadingState(v("decoding", "ДЕКОДИРОВАНИЕ МОДЕЛИ"));
+        setStatus(v("decoding", "ДЕКОДИРОВАНИЕ МОДЕЛИ"), "loading");
+      } else if (total > 0) {
+        const percent = Math.min(99, Math.max(0, Math.round((loaded / total) * 100)));
+        setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"), `${percent}%`);
+        setStatus(v("loading_percent", "ЗАГРУЗКА {percent}%").replace("{percent}", percent), "loading");
+      } else {
+        setLoadingState(v("loading_file", "ЗАГРУЗКА ФАЙЛА"));
+        setStatus(v("loading_file", "ЗАГРУЗКА ФАЙЛА"), "loading");
+      }
+    };
     try {
-      const tractor = await loadModel("tractor");
+      const tractor = await loadModel("tractor", progress);
       tractorGroup.add(tractor);
       bodyMaterials = collectBodyMaterials(tractor);
       if (!bodyMaterials.length && colorControl) colorControl.hidden = true;
@@ -570,22 +714,26 @@ function init() {
       explodeNodes = prepareExplode(tractor);
       if (explodeNodes.length && explodeControl) explodeControl.hidden = false;
 
-      if (loading) loading.hidden = true;
       ready = true;
       setStatus(v("active", "3D-МОДЕЛЬ АКТИВНА"));
       frameAll("three");
-      renderer.render(scene, camera);
-      const firstFrameStart = performance.now();
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          console.info(`[MTZ 3D] Model added + first frame: ${(performance.now() - firstFrameStart).toFixed(1)} ms`);
+      firstModelFramePending = performance.now();
+      renderDirty = true;
+      if (desiredAttachment !== "tractor") {
+        await selectAttachment(desiredAttachment);
+      } else if (loading) {
+        const hideLoadingAfterFrame = () => {
+          if (firstModelFramePending !== null) {
+            window.requestAnimationFrame(hideLoadingAfterFrame);
+            return;
+          }
           setLoadingState(v("ready", "ГОТОВО"));
-          setStatus(v("active", "3D-МОДЕЛЬ АКТИВНА"));
           window.setTimeout(() => {
             if (loading) loading.hidden = true;
           }, 350);
-        });
-      });
+        };
+        window.requestAnimationFrame(hideLoadingAfterFrame);
+      }
     } catch (error) {
       showFallback(v("model_error", "Файл tractor.glb не найден или не загрузился. Показана статичная схема трактора."));
     }

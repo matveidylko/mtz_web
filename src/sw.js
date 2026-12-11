@@ -6,6 +6,42 @@ const VERSION = "__SW_VERSION__";
 const PREFIX = "mtz-";
 const CACHE = PREFIX + VERSION;
 const RUNTIME = PREFIX + "runtime-" + VERSION;
+const MODEL_URLS = new Set(
+  ["tractor.glb", "plow.glb", "blade.glb", "trailer.glb", "mower.glb"].map(
+    (name) => new URL(`./models/${name}`, self.registration.scope).href
+  )
+);
+
+async function storeRuntime(request, response) {
+  const cache = await caches.open(RUNTIME);
+  await cache.put(request, response);
+  const keys = await cache.keys();
+  if (keys.length > 40) {
+    await Promise.all(keys.slice(0, keys.length - 40).map((key) => cache.delete(key)));
+  }
+}
+
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (data?.type === "ACTIVATE_UPDATE") {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
+  if (data?.type !== "CACHE_MODEL" || !(data.buffer instanceof ArrayBuffer)) return;
+
+  const url = new URL(data.url, self.location.href);
+  if (!MODEL_URLS.has(url.href) || data.buffer.byteLength === 0) return;
+
+  const response = new Response(data.buffer, {
+    status: 200,
+    headers: { "Content-Type": "model/gltf-binary" },
+  });
+  event.waitUntil(
+    storeRuntime(new Request(url.href), response).catch((error) => {
+      console.error("[MTZ SW] Could not cache a successfully parsed model", error);
+    })
+  );
+});
 
 const CORE = [
   "./",
@@ -18,6 +54,8 @@ const CORE = [
   "./assets/js/viewer.js",
   "./assets/js/chat.js",
   "./assets/js/chat-facts.js",
+  "./assets/draco/draco_wasm_wrapper.js",
+  "./assets/draco/draco_decoder.wasm",
   "./static/favicon.svg",
   "./static/icon-192.png",
   "./static/apple-touch-icon.png",
@@ -30,7 +68,11 @@ self.addEventListener("install", (event) => {
     caches
       .open(CACHE)
       // Отдельные неудачи не должны ломать установку: страница всё равно откроется.
-      .then((cache) => Promise.allSettled(CORE.map((url) => cache.add(url))))
+      .then((cache) =>
+        Promise.allSettled(
+          CORE.map((url) => cache.add(new Request(url, { cache: "reload" })))
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -59,13 +101,21 @@ self.addEventListener("fetch", (event) => {
 
   /* Навигация: сначала сеть (свежий HTML), при офлайне — кэш страницы. */
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
+    const navigation = fetch(new Request(request, { cache: "no-cache" }));
+    event.waitUntil(
+      navigation
         .then((response) => {
+          if (!response.ok) return undefined;
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
-          return response;
+          return caches
+            .open(CACHE)
+            .then((cache) => cache.put(request, copy))
+            .catch((error) => console.error("[MTZ SW] Navigation cache write failed", error));
         })
+        .catch(() => undefined)
+    );
+    event.respondWith(
+      navigation
         .catch(async () => {
           return (
             (await caches.match(request)) ||
@@ -82,24 +132,26 @@ self.addEventListener("fetch", (event) => {
 
   /* Статика: кэш сначала, сеть — при промахе; модели и картинки кэшируются
      только после успешного ответа. Runtime-кэш ограничивается списком ресурсов. */
+  const cachedResponse = caches.match(request);
+  const networkRequest = new Request(request, { cache: "reload" });
+  const networkResponse = cachedResponse.then(async (cached) => {
+    if (cached) return null;
+    const response = await fetch(networkRequest);
+    return { response, cacheCopy: response.clone() };
+  });
+  const cacheWrite = networkResponse
+    .then(
+      (result) => {
+        if (!result || result.response.status !== 200) return undefined;
+        return storeRuntime(request, result.cacheCopy);
+      },
+      () => undefined
+    )
+    .catch((error) => console.error("[MTZ SW] Runtime cache write failed", error));
+  event.waitUntil(cacheWrite);
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((response) => {
-          if (response.ok && !response.headers.get("Content-Encoding")?.includes("br")) {
-            const copy = response.clone();
-            caches.open(RUNTIME).then(async (cache) => {
-              await cache.put(request, copy);
-              const keys = await cache.keys();
-              if (keys.length > 40) {
-                await Promise.all(keys.slice(0, keys.length - 40).map((key) => cache.delete(key)));
-              }
-            });
-          }
-          return response;
-        })
-        .catch(() => cached || Response.error());
-    })
+    Promise.all([cachedResponse, networkResponse])
+      .then(([cached, network]) => cached || network?.response || Response.error())
+      .catch(() => Response.error())
   );
 });

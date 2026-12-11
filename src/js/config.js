@@ -7,9 +7,7 @@ export const AI = {
   model: "openrouter/free",
 };
 
-/* true — в models/ лежат временные низкополигональные GLB-заглушки.
-   Показываем посетителю пометку «демо-модель»; после замены на реальные
-   экспорты из Blender поставьте false. */
-export const PLACEHOLDER_MODELS = true;
+/* Set to true only while the published GLB files are temporary placeholders. */
+export const PLACEHOLDER_MODELS = false;
 
 export const DEV = new URLSearchParams(window.location.search).has("dev");

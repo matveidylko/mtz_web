@@ -326,10 +326,23 @@ if (qrBox) {
 /* --------------------------------------- офлайн-shell (service worker) */
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    const root = window.__MTZ_ROOT__ || "./";
-    navigator.serviceWorker.register(root + "sw.js").catch(() => {
-      /* без service worker сайт работает как обычно */
+  const root = window.__MTZ_ROOT__ || "./";
+  const activateUpdate = (worker) => {
+    if (worker?.state === "installed" && navigator.serviceWorker.controller) {
+      worker.postMessage({ type: "ACTIVATE_UPDATE" });
+    }
+  };
+  navigator.serviceWorker
+    .register(root + "sw.js")
+    .then((registration) => {
+      activateUpdate(registration.waiting);
+      registration.addEventListener("updatefound", () => {
+        registration.installing?.addEventListener("statechange", (event) => {
+          activateUpdate(event.target);
+        });
+      });
+    })
+    .catch((error) => {
+      console.warn("[MTZ SW] Registration failed; offline caching is unavailable.", error);
     });
-  });
 }
